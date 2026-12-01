@@ -1,0 +1,15 @@
+{
+  // TypeScript settings for the server.
+  // `npm run dev` runs the .ts files directly (via tsx); `npm run build` compiles them to dist/.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "outDir": "dist",
+    "rootDir": "src",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}

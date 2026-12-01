@@ -1,0 +1,163 @@
+/* ------------------------------------------------------------------
+   Tailwind v4: one import loads everything.
+   ------------------------------------------------------------------ */
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   DESIGN TOKENS
+   Every variable in @theme becomes a Tailwind class automatically.
+   Example: --color-primary  →  bg-primary, text-primary, border-primary
+            --font-sans      →  font-sans
+   Change a color here and it updates across the whole app.
+   ------------------------------------------------------------------ */
+@theme {
+  /* Backgrounds (darkest → lighter) */
+  --color-bg: #05060f;        /* page background: near-black navy */
+  --color-surface: #0b0f1f;   /* cards, inputs */
+  --color-surface-2: #121833; /* hover / raised surfaces */
+  --color-border: #1e2545;    /* subtle borders */
+
+  /* Accents */
+  --color-primary: #4f7cff;   /* electric blue */
+  --color-accent: #8b5cf6;    /* violet */
+
+  /* Text */
+  --color-text: #e6e9f5;      /* main text */
+  --color-muted: #8a93b2;     /* secondary text */
+
+  /* States */
+  --color-success: #22c55e;
+  --color-danger: #ef4444;
+
+  /* Font */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Glow shadows → shadow-glow, shadow-glow-lg */
+  --shadow-glow: 0 0 20px rgba(79, 124, 255, 0.35), 0 0 40px rgba(139, 92, 246, 0.2);
+  --shadow-glow-lg: 0 0 30px rgba(79, 124, 255, 0.5), 0 0 60px rgba(139, 92, 246, 0.3);
+
+  /* Animations → animate-fade-up, animate-awaken-pulse, animate-awaken-out */
+  --animate-fade-up: fade-up 0.6s ease-out both;
+  --animate-awaken-pulse: awaken-pulse 1.2s ease-in-out infinite; /* logo glow in the signup intro */
+  --animate-awaken-out: awaken-out 2.4s ease-in both; /* intro fades away at the end (2.4s = HeroAwakens DURATION_MS) */
+  --animate-xp-float: xp-float 1.2s ease-out both; /* "+20 XP" rises and fades after ticking a quest */
+  --animate-level-pop: level-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; /* level number bounces in */
+  --animate-level-out: awaken-out 3s ease-in both; /* level-up screen fades at the end (3s = LevelUp DURATION_MS) */
+  --animate-pop-in: pop-in 0.25s ease-out both; /* modals / checkboxes */
+}
+
+/* Float upward while fading out */
+@keyframes xp-float {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.9);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-32px) scale(1);
+  }
+}
+
+/* Start tiny, overshoot a bit, settle */
+@keyframes level-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Small quick scale-in */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Logo grows a little and its glow gets brighter, then back — like a heartbeat */
+@keyframes awaken-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: var(--shadow-glow);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 50px rgba(79, 124, 255, 0.7), 0 0 100px rgba(139, 92, 246, 0.5);
+  }
+}
+
+/* Stay fully visible for most of the time, then fade out in the last part */
+@keyframes awaken-out {
+  0%, 80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Fade in while sliding up a little. Used for page sections and cards. */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Base styles for the whole page
+   ------------------------------------------------------------------ */
+html {
+  scroll-behavior: smooth; /* nav links glide to sections */
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ------------------------------------------------------------------
+   Small reusable helpers (custom Tailwind utilities)
+   ------------------------------------------------------------------ */
+
+/* Blue → violet gradient fill. Used on primary buttons and XP bars. */
+@utility bg-glow {
+  background-image: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+}
+
+/* Gradient-colored text. Used on "Rise" in the hero headline. */
+@utility text-gradient {
+  background-image: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Respect users who turn off animations in their OS settings */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,40 @@
+// Dashboard (Home tab) — only for logged-in, onboarded users (ProtectedRoute in App.tsx).
+// Shows: greeting + daily line, the Player Card (with streak + stats), and today's quests.
+import AppShell from "../components/AppShell";
+import HeroAwakens from "../components/HeroAwakens";
+import PlayerCard from "../components/PlayerCard";
+import QuestBoard from "../components/QuestBoard";
+import { useAuth } from "../context/AuthContext";
+import { dailyLine, greetingFor } from "../lib/game";
+import { useStats } from "../lib/useStats";
+
+export default function Dashboard() {
+  const { user, justOnboarded, clearJustOnboarded } = useAuth();
+  const { data: stats, reload, toast } = useStats(); // hooks must run before any early "return"
+  const profile = user?.profile;
+  if (!profile) return null; // can't happen (route guard), but keeps TypeScript happy
+
+  const greeting = greetingFor(); // P3 idea
+
+  return (
+    <AppShell toast={toast}>
+      {/* Plays once, right after onboarding */}
+      {justOnboarded && <HeroAwakens name={profile.displayName ?? "Hero"} avatar={profile.avatar} onDone={clearJustOnboarded} />}
+
+      {/* Greeting */}
+      <div className="mb-6 animate-fade-up">
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+          {greeting.text}, <span className="text-gradient">{profile.displayName}</span> {greeting.emoji}
+        </h1>
+        <p className="mt-1 text-muted">{dailyLine()}</p>
+      </div>
+
+      <PlayerCard profile={profile} stats={stats} />
+
+      {/* Today's quests — ticking one refreshes XP (instantly) and stats + streak (reload) */}
+      <div className="mt-8">
+        <QuestBoard onChange={reload} />
+      </div>
+    </AppShell>
+  );
+}

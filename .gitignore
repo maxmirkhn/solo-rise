@@ -1,0 +1,7 @@
+# Installed packages
+node_modules
+# Secrets — never commit these (backend/.env, frontend/.env, ...)
+.env
+.env.local
+# Build output
+dist

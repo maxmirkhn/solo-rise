@@ -1,0 +1,6 @@
+# Installed packages (recreated by `npm install`)
+node_modules
+# Compiled output (recreated by `npm run build`)
+dist
+# Secrets — never commit these
+.env

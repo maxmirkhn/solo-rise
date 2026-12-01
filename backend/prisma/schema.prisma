@@ -1,0 +1,88 @@
+// Prisma schema: describes our database tables.
+// After changing this file run `npm run db:push` to update the real database.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL") // read from backend/.env
+}
+
+// A login account. Only holds what's needed to sign in.
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique // stored lowercase
+  passwordHash String // bcrypt hash — the real password is never stored
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile     Profile? // each user has one profile (created at signup)
+  quests      Quest[]
+  completions QuestCompletion[]
+  bonuses     DailyBonus[]
+}
+
+// The player's game data. Created empty at signup, filled in during onboarding (P3).
+model Profile {
+  id     String @id @default(cuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  displayName String? // chosen in P3
+  username    String? @unique // chosen in P3
+  avatar      String? // chosen in P3
+  level       Int     @default(1)
+  xp          Int     @default(0)
+  onboarded   Boolean @default(false) // true once P3 onboarding is finished
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// A daily quest the user created, e.g. "20 push-ups" (Strength, 20 XP).
+model Quest {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  stat      String // strength | intelligence | discipline | creativity | consistency
+  xp        Int // 10 | 20 | 30 | 50 (difficulty)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  completions QuestCompletion[]
+
+  @@index([userId])
+}
+
+// One row each time a quest is ticked on a given day.
+// "Daily reset" = a quest counts as done only if it has a completion for TODAY.
+// stat + xp are copied here, so history survives if the quest is edited or deleted (needed for P5 + P7).
+model QuestCompletion {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questId   String? // becomes null if the quest is deleted (history is kept)
+  quest     Quest?   @relation(fields: [questId], references: [id], onDelete: SetNull)
+  stat      String
+  xp        Int
+  date      String // the user's local day, "YYYY-MM-DD"
+  createdAt DateTime @default(now())
+
+  @@unique([questId, date]) // the database itself blocks completing a quest twice on one day
+  @@index([userId, date])
+}
+
+// Perfect Day bonus (+25 XP when ALL of today's quests are done, min 3). Max one per day.
+model DailyBonus {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date      String // "YYYY-MM-DD"
+  xp        Int
+  createdAt DateTime @default(now())
+
+  @@unique([userId, date])
+}

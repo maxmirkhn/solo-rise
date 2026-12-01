@@ -1,0 +1,96 @@
+// Auth helpers: password hashing, login tokens (JWT), cookies, and the
+// `requireAuth` middleware that protects routes.
+import type { NextFunction, Request, Response } from "express";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+
+// Let TypeScript know that requests can carry the logged-in user's id
+declare global {
+  namespace Express {
+    interface Request {
+      userId?: string;
+    }
+  }
+}
+
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  // Stop right away: running without a strong secret would make tokens forgeable
+  throw new Error("JWT_SECRET is missing or too short. Set it in backend/.env (see .env.example).");
+}
+
+const isProd = process.env.NODE_ENV === "production";
+export const COOKIE_NAME = "sr_token";
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+/* ---------- Passwords ---------- */
+
+// Turn a password into a one-way hash (12 rounds = slow on purpose, hard to brute-force)
+export function hashPassword(password: string) {
+  return bcrypt.hash(password, 12);
+}
+
+// A real hash of a random throwaway password, made once at startup.
+// Login checks against it when the email doesn't exist, so a wrong email takes as long
+// as a wrong password (otherwise attackers could time responses to find registered emails).
+export const DUMMY_HASH = bcrypt.hashSync(Math.random().toString(36), 12);
+
+// Check a typed password against the stored hash
+export function verifyPassword(password: string, hash: string) {
+  return bcrypt.compare(password, hash);
+}
+
+/* ---------- Tokens ---------- */
+
+// A JWT is a signed note saying "this is user X". Valid for 7 days.
+export function signToken(userId: string) {
+  return jwt.sign({ sub: userId }, JWT_SECRET!, { expiresIn: "7d" });
+}
+
+/* ---------- Cookies (website) ---------- */
+
+// httpOnly = JavaScript in the browser can't read it (protects against XSS stealing it)
+export function setAuthCookie(res: Response, token: string) {
+  res.cookie(COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: isProd, // HTTPS only in production
+    // "lax" works locally (Vite proxies /api, so it's same-site).
+    // In production frontend + backend are on different domains, which needs "none" + secure.
+    sameSite: isProd ? "none" : "lax",
+    maxAge: SEVEN_DAYS_MS,
+    path: "/",
+  });
+}
+
+export function clearAuthCookie(res: Response) {
+  res.clearCookie(COOKIE_NAME, {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? "none" : "lax",
+    path: "/",
+  });
+}
+
+/* ---------- Middleware ---------- */
+
+// Put this before any route that needs a logged-in user.
+// Accepts the token from the cookie (website) OR an "Authorization: Bearer <token>" header (Android app).
+export function requireAuth(req: Request, res: Response, next: NextFunction) {
+  const header = req.headers.authorization;
+  const bearer = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
+  const token: string | undefined = req.cookies?.[COOKIE_NAME] ?? bearer;
+
+  if (!token) {
+    res.status(401).json({ error: "Not logged in" });
+    return;
+  }
+
+  try {
+    const payload = jwt.verify(token, JWT_SECRET!) as { sub: string };
+    req.userId = payload.sub;
+    next();
+  } catch {
+    // Token expired or was tampered with
+    res.status(401).json({ error: "Session expired. Please log in again." });
+  }
+}
