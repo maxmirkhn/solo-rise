@@ -1,0 +1,85 @@
+// Privacy Policy (/privacy) — public page. Required by Google Play for apps with accounts.
+// Plain language on purpose. Change CONTACT_EMAIL below to your own address before publishing.
+import { Link } from "react-router-dom";
+import Logo from "../components/Logo";
+
+const CONTACT_EMAIL = "privacy@example.com"; // ← CHANGE THIS to your real contact email
+const LAST_UPDATED = "December 2, 2026";
+
+export default function Privacy() {
+  return (
+    <div className="mx-auto max-w-2xl px-4 pt-[calc(2rem+var(--safe-top))] pb-[calc(4rem+var(--safe-bottom))] sm:px-6">
+      <Logo />
+
+      <h1 className="mt-10 text-3xl font-extrabold tracking-tight">Privacy Policy</h1>
+      <p className="mt-2 text-sm text-muted">Last updated: {LAST_UPDATED}</p>
+
+      {/* "prose-like" spacing for the text below */}
+      <div className="mt-8 space-y-8 leading-relaxed text-muted [&_h2]:mb-2 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-text [&_li]:ml-5 [&_li]:list-disc">
+        <section>
+          <h2>The short version</h2>
+          <p>
+            Solo Rise only keeps what it needs to run your habit game. We don't sell your data, we don't show ads, and
+            you can delete your account and everything in it at any time.
+          </p>
+        </section>
+
+        <section>
+          <h2>What we store</h2>
+          <ul>
+            <li>Your <b className="text-text">email address</b> — to log in and to send password reset emails.</li>
+            <li>Your <b className="text-text">password</b> — only as a secure one-way hash. Nobody can read it, including us.</li>
+            <li>Your <b className="text-text">hero profile</b> — name, username, avatar, level and XP.</li>
+            <li>Your <b className="text-text">quests and history</b> — which quests you completed and when, to calculate XP, stats, streaks and badges.</li>
+            <li>Your <b className="text-text">timezone</b> — sent by your device so quests reset at your midnight. It isn't stored.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Cookies and storage</h2>
+          <p>
+            The website uses one login cookie (it keeps you logged in, nothing else). The Android app keeps a login token
+            on your phone. Your browser also remembers small things like whether you've seen today's recap. No tracking or
+            advertising cookies.
+          </p>
+        </section>
+
+        <section>
+          <h2>Who handles the data</h2>
+          <p>
+            Your data is stored with our hosting providers: Neon (database), Render (server) and Vercel (website). Password
+            reset emails are sent through Resend. They only process data to run Solo Rise for us.
+          </p>
+        </section>
+
+        <section>
+          <h2>Delete your account</h2>
+          <p>
+            In the app, open your profile (tap your avatar) → <b className="text-text">Account</b> →{" "}
+            <b className="text-text">Delete account</b>. This permanently deletes your account, profile, quests, history and
+            badges right away. You can also email us to ask for deletion.
+          </p>
+        </section>
+
+        <section>
+          <h2>Children</h2>
+          <p>Solo Rise is not meant for children under 13.</p>
+        </section>
+
+        <section>
+          <h2>Contact</h2>
+          <p>
+            Questions or deletion requests:{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-primary hover:underline">
+              {CONTACT_EMAIL}
+            </a>
+          </p>
+        </section>
+      </div>
+
+      <Link to="/" className="mt-12 inline-block text-sm font-semibold text-primary hover:underline">
+        ← Back to Solo Rise
+      </Link>
+    </div>
+  );
+}

@@ -92,7 +92,7 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center overflow-hidden px-4 py-8">
+    <div className="relative flex min-h-screen flex-col items-center overflow-hidden px-4 pt-[calc(2rem+var(--safe-top))] pb-[calc(2rem+var(--safe-bottom))]">
       {/* Background glows */}
       <div className="pointer-events-none absolute -top-32 left-1/2 h-96 w-96 -translate-x-[90%] rounded-full bg-primary/20 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 left-1/2 h-96 w-96 translate-x-[10%] rounded-full bg-accent/15 blur-3xl" />

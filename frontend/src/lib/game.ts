@@ -72,6 +72,23 @@ export function getStat(id: string) {
   return STATS.find((s) => s.id === id) ?? STATS[0];
 }
 
+// Hero title (P7 idea): your strongest stat gives you a title, e.g. "Arin · The Scholar".
+// null when you have no stat points yet.
+const HERO_TITLES: Record<string, string> = {
+  strength: "The Titan",
+  intelligence: "The Scholar",
+  discipline: "The Stoic",
+  creativity: "The Artisan",
+  consistency: "The Steadfast",
+};
+
+export function heroTitle(stats: Record<string, number>) {
+  // Highest stat wins. On a tie, the first one in STATS order wins.
+  let best: string | null = null;
+  for (const s of STATS) if ((stats[s.id] ?? 0) > (best ? stats[best] : 0)) best = s.id;
+  return best ? HERO_TITLES[best] : null;
+}
+
 // Stat points: every 10 XP from a quest = 1 point in its stat (matches backend/src/routes/stats.ts)
 export const XP_PER_STAT_POINT = 10;
 

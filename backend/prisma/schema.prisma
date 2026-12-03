@@ -22,6 +22,7 @@ model User {
   quests      Quest[]
   completions QuestCompletion[]
   bonuses     DailyBonus[]
+  resets      PasswordReset[]
 }
 
 // The player's game data. Created empty at signup, filled in during onboarding (P3).
@@ -85,4 +86,18 @@ model DailyBonus {
   createdAt DateTime @default(now())
 
   @@unique([userId, date])
+}
+
+// Forgot password: a one-time reset link (valid 30 minutes).
+// Only a HASH of the token is stored, so a database leak can't be used to reset passwords.
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }

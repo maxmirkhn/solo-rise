@@ -85,6 +85,55 @@ Open **http://localhost:5173**. Stop the app with **Ctrl+C**.
 - [ ] 6. Complete a quest in each of the 5 stats → **Well-Rounded** unlocks
 - [ ] 7. Get a Perfect Day → **Perfect Day** badge unlocks
 
+## P7 — Progress
+- [ ] 1. **Progress** tab unlocked in the menu
+- [ ] 2. Big "**X XP** — Last 7 days" number + green ▲ / red ▼ "vs previous week"
+- [ ] 3. 7 bars (one per day), **Today** label highlighted, XP number above each bar
+- [ ] 4. A Perfect Day bar is **gold**
+- [ ] 5. Tick a quest, open Progress → today's bar is taller
+- [ ] 6. **History**: days listed newest first ("Today", "Yesterday", "Mon, Nov 30"), each quest with its stat emoji and XP, "✨ Perfect Day bonus" line when earned
+- [ ] 7. A deleted quest still shows in history as *Deleted quest* (XP kept)
+- [ ] 8. **Hero title**: Player Card shows "@username · The Scholar" (or Titan / Stoic / Artisan / Steadfast) based on your top stat
+- [ ] 9. **Yesterday recap** (needs quests done yesterday): first time you open Home today → "📜 Yesterday: 3 quests · +105 XP · 💪 Strength +7". Refresh → it's gone (shows once per day). ✕ hides it
+
+## P8 — App + online (after following `docs/DEPLOY.md`)
+- [ ] 1. `https://<render-address>/api/health` shows `{"ok":true,...}`
+- [ ] 2. Your Vercel address opens the landing page (padlock 🔒 = HTTPS)
+- [ ] 3. Sign up / log in / quests all work online; refresh keeps you logged in
+- [ ] 4. Open `<vercel-address>/dashboard` directly → works (no 404)
+- [ ] 5. **Install**: Chrome ⋮ → Install app (phone) or install icon in the address bar (PC) → opens full-screen with the Solo Rise icon
+- [ ] 6. **APK**: installs on the phone, icon "Solo Rise" on the home screen, dark splash with the logo
+- [ ] 7. APK: sign up / log in works; close the app completely and reopen → still logged in
+- [ ] 8. APK: log out → reopen → logged out
+
+## Fixes (after the project check)
+**Phone top/bottom edges**
+- [ ] 1. Android app / installed iPhone app: the top bar (logo + avatar) sits BELOW the clock/battery, not under it
+- [ ] 2. The bottom tab bar sits above the phone's gesture/nav bar
+- [ ] 3. The quest pop-up's buttons aren't hidden at the bottom
+
+**Forgot password** (locally, without a Resend key, the link appears in the terminal under `📧 [DEV EMAIL]`)
+- [ ] 4. Login page → **Forgot password?** → enter your email → "Check your email 📬"
+- [ ] 5. Copy the link from the terminal (or the email online) → "Choose a new password" page with the strength bar
+- [ ] 6. Two different passwords → "The two passwords don't match"
+- [ ] 7. Save → "Password changed ✅" → log in with the NEW password works, the old one doesn't
+- [ ] 8. Open the same link again → "invalid or has expired" + "Get a new link →"
+
+**Account + delete**
+- [ ] 9. Tap your avatar (top bar on phone / sidebar on desktop) → **Account** page with name, @username, email
+- [ ] 10. **Privacy Policy** link opens `/privacy` (also linked in the landing footer and on the signup page)
+- [ ] 11. **Delete my account** → wrong password → "Wrong password"
+- [ ] 12. Right password → **Delete forever** → back on the landing page; logging in with that email fails
+- [ ] ⚠️ Use a TEST account for 11–12 — deleting is permanent
+
+## Landing demo (try before sign up)
+- [ ] 1. Logged OUT, open the landing page → hero card with a moving glowing border, avatar in a ring, "Quests reset in hh:mm:ss" ticking
+- [ ] 2. Tap "20 push-ups" → +20 XP floats, ring + XP grow, 💪 goes up, "🔥 1 day streak" appears
+- [ ] 3. Tap a second quest → **LEVEL UP! 2** over the card → then "Keep my hero — sign up free" box
+- [ ] 4. Reload the page → demo progress is still there. "Reset demo" clears it
+- [ ] 5. Scroll down → "Climb from Novice to Legend" rank ladder
+- [ ] 6. Logged in: Player Card avatar has the XP ring; quest board shows "resets in hh:mm:ss"
+
 ---
 
 ## If something goes wrong

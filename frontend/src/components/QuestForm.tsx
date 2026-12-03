@@ -69,7 +69,7 @@ export default function QuestForm({ quest, onClose, onSaved, onDeleted }: Props)
         aria-labelledby="quest-form-title"
         // stopPropagation = clicks inside the box don't reach the backdrop
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md animate-pop-in rounded-t-3xl border border-border bg-surface p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-glow sm:rounded-3xl sm:pb-6"
+        className="w-full max-w-md animate-pop-in rounded-t-3xl border border-border bg-surface p-6 pb-[calc(1.5rem+var(--safe-bottom))] shadow-glow sm:rounded-3xl sm:pb-6"
       >
         <h2 id="quest-form-title" className="text-xl font-extrabold tracking-tight">
           {isEdit ? "Edit quest" : "New quest"}

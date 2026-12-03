@@ -4,6 +4,7 @@ import AppShell from "../components/AppShell";
 import HeroAwakens from "../components/HeroAwakens";
 import PlayerCard from "../components/PlayerCard";
 import QuestBoard from "../components/QuestBoard";
+import YesterdayRecap from "../components/YesterdayRecap";
 import { useAuth } from "../context/AuthContext";
 import { dailyLine, greetingFor } from "../lib/game";
 import { useStats } from "../lib/useStats";
@@ -28,6 +29,9 @@ export default function Dashboard() {
         </h1>
         <p className="mt-1 text-muted">{dailyLine()}</p>
       </div>
+
+      {/* P7 idea: one-line recap of yesterday, once per day */}
+      <YesterdayRecap />
 
       <PlayerCard profile={profile} stats={stats} />
 

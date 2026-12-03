@@ -50,11 +50,33 @@ export type Achievement = {
   unlocked: boolean;
 };
 
+export type ProgressData = {
+  week: { date: string; xp: number; quests: number; perfect: boolean }[]; // last 7 days, oldest first
+  thisWeekXp: number;
+  lastWeekXp: number;
+  history: { date: string; items: { id: string; title: string; stat: string; xp: number }[]; bonusXp: number }[];
+  yesterday: { date: string; quests: number; xp: number; topStat: { stat: string; points: number } | null };
+};
+
 /* ---------- The fetch helper ---------- */
 
 // The user's timezone, e.g. "Asia/Kolkata". The server uses it to know when "today" starts,
 // so quests reset at YOUR midnight.
 const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+
+// Where the API lives.
+//   Website: "" → calls go to /api on the same site (Vite proxy locally, Vercel rewrite online)
+//   Android app: the full online address, e.g. https://solo-rise.vercel.app (set in frontend/.env.app)
+const API_BASE = import.meta.env.VITE_API_URL ?? "";
+
+/* ---------- Login token (Android app only) ----------
+   The website logs in with an httpOnly cookie. The Android app can't rely on cookies,
+   so it keeps the token from login/signup and sends "Authorization: Bearer <token>".
+   AuthContext saves/loads it with Capacitor Preferences (phone storage). */
+let authToken: string | null = null;
+export function setAuthToken(token: string | null) {
+  authToken = token;
+}
 
 type Options = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -64,11 +86,12 @@ type Options = {
 export async function api<T = unknown>(path: string, { method = "GET", body }: Options = {}): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, {
+    res = await fetch(`${API_BASE}/api${path}`, {
       method,
-      credentials: "include", // send/receive the login cookie
+      credentials: "include", // send/receive the login cookie (website)
       headers: {
         "X-Timezone": timezone,
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}), // Android app
         ...(body ? { "Content-Type": "application/json" } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,

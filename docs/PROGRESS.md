@@ -115,8 +115,62 @@ Needs `backend/.env` with a real Neon `DATABASE_URL` (see `backend/.env.example`
 
 **Note:** built without a separate plan/OK step at the user's request (short session). Manual test checklist for P1–P6: `docs/TESTING.md`.
 
-## ⏳ P7 — Progress (next)
-## ⏳ P8 — App + Deploy
+## ✅ P7 — Progress (done 2026-12-02)
+**Backend**
+- `GET /api/progress` → last 7 days (xp, quests, perfect), this week vs previous week XP, last 14 days of history grouped by day, yesterday recap
+- Nothing stored, no db:push (built from QuestCompletion + DailyBonus). Deleted quests show as "Deleted quest" in history.
+
+**Frontend**
+- Progress tab unlocked: total XP + ▲/▼ vs previous week, 7-bar chart (today highlighted, Perfect Days gold), history list
+- Idea: hero title from your top stat on the Player Card (Titan / Scholar / Stoic / Artisan / Steadfast)
+- Idea: "📜 Yesterday: 3 quests · +105 XP · 💪 Strength +7" on Home, once per day (remembered in browser storage), ✕ to hide
+
+**Tested** (isolated server on port 4100 + temporary database): logged out 401, fresh user empty, with backdated data: chart values, Perfect Day flag, this/last week totals, history grouping, yesterday recap → pass.
+
+**Note:** built without a separate plan/OK step (user asked to build fast). Test checklist: `docs/TESTING.md` → P7.
+
+## 🟡 P8 — App + Deploy (code done 2026-12-02 — your deploy steps: `docs/DEPLOY.md`)
+**PWA (installable website)**
+- `vite-plugin-pwa`: web manifest (name, dark theme/background, standalone, start at /dashboard) + service worker (caches app files, NEVER `/api`)
+- Icons from `frontend/public/icon.svg` → favicon, 64/192/512, maskable, Apple touch icon (`npm run icons`)
+
+**Android app (Capacitor 8)**
+- `frontend/capacitor.config.ts` (appId `com.solorise.app`), `frontend/android/` project, icons + dark splash from `frontend/assets/logo.svg`
+- Login in the app: Bearer token saved with Capacitor Preferences (`AuthContext`), sent by `api.ts`. Website still uses the httpOnly cookie.
+- App calls the online site from `frontend/.env.app` (`VITE_API_URL`). `npm run android` = build in app mode + sync.
+- Capacitor 8 (not 9) because Capacitor 9 needs Node 24 and this PC has Node 22.
+
+**Deploy config**
+- `render.yaml` (backend Blueprint: build, start, health check, env vars; Render generates JWT_SECRET)
+- `frontend/vercel.json`: `/api/*` → Render, everything else → `index.html`. Same-site for the browser, so cookies work (fixes the Safari cross-site cookie problem noted in P2).
+- Backend: CORS allows CLIENT_URL (comma list) + app origins (`https://localhost`, `capacitor://localhost`); `TRUST_PROXY` env (2 behind Vercel → Render); build = `prisma generate && tsc`
+
+**Still to do (needs your accounts):** GitHub push → Render → Vercel → build APK. Step by step in `docs/DEPLOY.md`.
+
+**Notes**
+- `npm audit` in frontend: 4 moderate in build-only tools (glob/minimatch inside vite-plugin-pwa). Not shipped to users.
+- Render free plan sleeps after 15 min idle (first request ~50 s).
+- Local dev and online share the same Neon database.
+
+
+## ✅ Fixes after project check (2026-12-02)
+- **Phone safe areas**: `viewport-fit=cover` + `--safe-top` / `--safe-bottom` CSS variables (Capacitor's `--safe-area-inset-*` or `env()`). Top bars, bottom tab bar, quest sheet, auth/onboarding pages no longer hide behind the status/nav bar.
+- **Forgot password**: `POST /api/auth/forgot-password` + `/api/auth/reset-password`, new `PasswordReset` table (only a SHA-256 hash of the token is stored, 30 min, one use, max 1 email/min/account, same answer for unknown emails). Emails via Resend (`backend/src/email.ts`); no key locally → link printed in the terminal. Pages: `/forgot-password`, `/reset-password`.
+- **Delete account** (Google Play requirement): `DELETE /api/auth/account` with password → deletes user + everything (cascade). `/account` page (tap avatar) with log out + danger zone.
+- **Privacy Policy** page `/privacy` (linked from landing footer, signup, account). ⚠️ Change `CONTACT_EMAIL` in `frontend/src/pages/Privacy.tsx`.
+- **Cookie**: `SameSite=Lax` everywhere (was None in production) — stronger protection against cross-site attacks; works because Vercel serves /api on the same domain.
+- Landing FAQ: "There is an Android app too."
+- `db:push` already run on Neon (new PasswordReset table). Render needs `RESEND_API_KEY` (in render.yaml / DEPLOY.md).
+- **Tested** (isolated server port 4100 + temp DB): SameSite=Lax, forgot (known/unknown email same answer), bad token, reset, link reuse blocked, old password rejected, new works, delete wrong/right password, 0 rows left → all pass.
+- **Not done yet** (from the check): Android back button (#2), crash screen (#6), edit profile (#7), README (#8), Neon dev branch (#9).
+
+## ✅ Landing upgrade: try before sign up (2026-12-02)
+- **Playable demo hero** on the landing page (`DemoHero.tsx`): no login, no server calls. Tick 3 sample quests → +XP float, stats grow, streak lights up, **LEVEL UP!** burst at 100 XP → "Keep my hero — sign up free" box. Remembered in browser storage, "Reset demo" link.
+- **New card design**: animated glowing border (`glow-border` in index.css, pure CSS), avatar inside an **XP ring** (`XpRing.tsx`), rank color, 5 stats, live **"Quests reset in hh:mm:ss"** (`ResetCountdown.tsx`).
+- **Rank ladder** section on the landing page (Novice → Legend in rank colors) + honest facts under the hero (Free · No ads · Phone + computer · Delete your data anytime).
+- Real app: XP ring around the avatar on the Player Card, reset countdown on the quest board.
+- Original design only (no anime characters/assets). No new libraries (+~23 KB). Animations are CSS-only and turn off with "reduce motion".
+- **Checked** with phone emulation (390 px, no sideways scroll) + desktop screenshots, and by clicking the demo: level-up, stats, streak, sign-up box, remembered after reload → OK.
 
 ---
 
@@ -139,8 +193,8 @@ Needs `backend/.env` with a real Neon `DATABASE_URL` (see `backend/.env.example`
 | 14 | Show 3 newest badges on the Player Card | P6 | 💡 Not built |
 | 15 | Secret badges (hidden until unlocked, e.g. "Night Owl": quest after midnight) | P6 | 💡 Not built |
 | 16 | Weekly boss — this week's XP damages a boss (e.g. 300 HP); beat it by Sunday → badge | later | 💡 Not built (top pick for later) |
-| 17 | Hero title from top stat — "Arin · The Scholar" | P7? | 💡 Suggested for P7 |
-| 18 | "Yesterday you…" one-line recap on first open of the day | P7? | 💡 Suggested for P7 |
+| 17 | Hero title from top stat — "Arin · The Scholar" | P7 | ✅ Built (`lib/game.ts`, `PlayerCard.tsx`) |
+| 18 | "Yesterday you…" one-line recap on first open of the day | P7 | ✅ Built (`YesterdayRecap.tsx`) |
 | 19 | Comeback quest — after 2+ missed days, double XP for 1 quest | later | 💡 Not built |
 | 20 | Share Player Card as an image | P8? | 💡 Not built |
 

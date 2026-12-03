@@ -70,7 +70,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-10">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 pt-[calc(2.5rem+var(--safe-top))] pb-[calc(2.5rem+var(--safe-bottom))]">
       {/* Background glows (same style as the landing hero) */}
       <div className="pointer-events-none absolute -top-32 left-1/2 h-96 w-96 -translate-x-[90%] rounded-full bg-primary/20 blur-3xl" />
       <div className="pointer-events-none absolute bottom-0 left-1/2 h-96 w-96 translate-x-[10%] rounded-full bg-accent/15 blur-3xl" />
@@ -124,6 +124,13 @@ export default function AuthPage({ mode }: { mode: Mode }) {
             }
           />
 
+          {/* Login: link to the forgot-password page */}
+          {mode === "login" && (
+            <Link to="/forgot-password" className="-mt-2 self-end text-sm font-semibold text-primary hover:underline">
+              Forgot password?
+            </Link>
+          )}
+
           {/* Idea #1: strength meter, only when creating an account */}
           {mode === "signup" && <PasswordStrength password={password} />}
 
@@ -138,6 +145,15 @@ export default function AuthPage({ mode }: { mode: Mode }) {
             {text.switchLink}
           </Link>
         </p>
+        {mode === "signup" && (
+          <p className="mt-3 text-center text-xs text-muted">
+            By creating an account you agree to our{" "}
+            <Link to="/privacy" className="underline hover:text-text">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        )}
       </Card>
     </div>
   );

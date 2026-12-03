@@ -108,6 +108,31 @@
   }
 }
 
+/* ------------------------------------------------------------------
+   Glowing animated border (landing hero card).
+   A conic gradient spins behind the card; the card's padding shows a thin ring of it.
+   @property lets the browser animate the angle smoothly.
+   ------------------------------------------------------------------ */
+@property --border-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes border-spin {
+  to {
+    --border-angle: 360deg;
+  }
+}
+
+@utility glow-border {
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    conic-gradient(from var(--border-angle), #4f7cff, #8b5cf6, #22d3ee, #4f7cff) border-box;
+  border: 1.5px solid transparent;
+  animation: border-spin 6s linear infinite;
+}
+
 /* Fade in while sliding up a little. Used for page sections and cards. */
 @keyframes fade-up {
   from {
@@ -118,6 +143,17 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* ------------------------------------------------------------------
+   Phone safe areas (status bar at the top, gesture/nav bar at the bottom)
+   --safe-top / --safe-bottom = how much space to leave so nothing hides behind them.
+   Android app: Capacitor sets --safe-area-inset-*.  iPhone / browsers: env(safe-area-inset-*).
+   On a normal computer screen both are 0.
+   ------------------------------------------------------------------ */
+:root {
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
 }
 
 /* ------------------------------------------------------------------

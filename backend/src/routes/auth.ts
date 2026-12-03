@@ -3,6 +3,9 @@
 //   POST /login      sign in
 //   POST /logout     sign out
 //   GET  /me         who am I?
+//   POST /forgot-password, POST /reset-password   forgot password flow
+//   DELETE /account  delete my account and all data
+import crypto from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../db";
@@ -15,6 +18,7 @@ import {
   signToken,
   verifyPassword,
 } from "../auth";
+import { sendEmail } from "../email";
 
 const router = Router();
 
@@ -110,6 +114,110 @@ router.get("/me", requireAuth, async (req, res) => {
     return;
   }
   res.json({ user });
+});
+
+/* =====================================================================
+   FORGOT PASSWORD
+   1. POST /forgot-password { email } → emails a one-time link (valid 30 min)
+   2. POST /reset-password  { token, password } → sets the new password
+   ===================================================================== */
+
+const RESET_VALID_MS = 30 * 60 * 1000; // 30 minutes
+const hashToken = (token: string) => crypto.createHash("sha256").update(token).digest("hex");
+// Where the reset link points to: the website (first CLIENT_URL, or APP_URL if set)
+const APP_URL = (process.env.APP_URL || (process.env.CLIENT_URL || "http://localhost:5173").split(",")[0]).trim();
+
+router.post("/forgot-password", async (req, res) => {
+  // Always the same answer — never reveal whether an email has an account
+  const answer = { ok: true, message: "If an account exists for that email, we sent a reset link." };
+
+  const parsed = credentialsSchema.shape.email.safeParse(req.body?.email);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Enter a valid email" });
+    return;
+  }
+
+  const user = await prisma.user.findUnique({ where: { email: parsed.data } });
+  if (!user) {
+    res.json(answer);
+    return;
+  }
+
+  // Don't send more than one email per minute for the same account
+  const recent = await prisma.passwordReset.findFirst({
+    where: { userId: user.id, createdAt: { gt: new Date(Date.now() - 60_000) } },
+  });
+  if (recent) {
+    res.json(answer);
+    return;
+  }
+
+  // Random token for the link; only its hash goes in the database. Old unused links are removed.
+  const token = crypto.randomBytes(32).toString("hex");
+  await prisma.passwordReset.deleteMany({ where: { userId: user.id, usedAt: null } });
+  await prisma.passwordReset.create({
+    data: { userId: user.id, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + RESET_VALID_MS) },
+  });
+
+  const link = `${APP_URL}/reset-password?token=${token}`;
+  await sendEmail({
+    to: user.email,
+    subject: "Reset your Solo Rise password",
+    text: `Someone (hopefully you) asked to reset your Solo Rise password.\n\nOpen this link to choose a new one (valid for 30 minutes):\n${link}\n\nIf it wasn't you, ignore this email — your password stays the same.`,
+    html: `<div style="font-family:Inter,Arial,sans-serif;max-width:480px;margin:auto;padding:24px;background:#05060f;color:#e6e9f5;border-radius:16px">
+      <h2 style="margin:0 0 12px">Reset your password</h2>
+      <p style="color:#8a93b2">Someone (hopefully you) asked to reset your Solo Rise password. This link works for 30 minutes.</p>
+      <p style="margin:24px 0"><a href="${link}" style="background:linear-gradient(90deg,#4f7cff,#8b5cf6);color:#fff;padding:12px 20px;border-radius:12px;text-decoration:none;font-weight:600">Choose a new password</a></p>
+      <p style="color:#8a93b2;font-size:13px">If it wasn't you, ignore this email — your password stays the same.</p>
+    </div>`,
+  });
+
+  res.json(answer);
+});
+
+const resetSchema = z.object({
+  token: z.string().regex(/^[a-f0-9]{64}$/, "This reset link is invalid."),
+  password: credentialsSchema.shape.password,
+});
+
+router.post("/reset-password", async (req, res) => {
+  const parsed = resetSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0].message });
+    return;
+  }
+
+  const reset = await prisma.passwordReset.findUnique({ where: { tokenHash: hashToken(parsed.data.token) } });
+  if (!reset || reset.usedAt || reset.expiresAt < new Date()) {
+    res.status(400).json({ error: "This reset link is invalid or has expired. Ask for a new one." });
+    return;
+  }
+
+  // Set the new password and use up the link — both together
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: reset.userId }, data: { passwordHash: await hashPassword(parsed.data.password) } }),
+    prisma.passwordReset.update({ where: { id: reset.id }, data: { usedAt: new Date() } }),
+  ]);
+
+  res.json({ ok: true });
+});
+
+/* =====================================================================
+   DELETE ACCOUNT (required by Google Play for apps with accounts)
+   DELETE /account { password } → deletes the user and ALL their data
+   ===================================================================== */
+router.delete("/account", requireAuth, async (req, res) => {
+  const password = typeof req.body?.password === "string" ? req.body.password : "";
+  const user = await prisma.user.findUnique({ where: { id: req.userId } });
+  if (!user || !(await verifyPassword(password, user.passwordHash))) {
+    res.status(401).json({ error: "Wrong password" });
+    return;
+  }
+
+  // onDelete: Cascade in schema.prisma removes the profile, quests, history, bonuses and reset links too
+  await prisma.user.delete({ where: { id: user.id } });
+  clearAuthCookie(res);
+  res.json({ ok: true });
 });
 
 export default router;

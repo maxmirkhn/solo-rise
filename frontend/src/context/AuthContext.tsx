@@ -1,7 +1,30 @@
 // AuthContext: keeps track of WHO is logged in, for the whole app.
 // Any component can call `useAuth()` to get the user and the login/signup/logout functions.
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, type Profile, type User } from "../lib/api";
+import { Capacitor } from "@capacitor/core";
+import { Preferences } from "@capacitor/preferences";
+import { api, setAuthToken, type Profile, type User } from "../lib/api";
+
+/* ---------- Token storage (Android app only, P8) ----------
+   On the website these do nothing — the httpOnly cookie handles login.
+   In the Android app the token is saved in phone storage so you stay logged in. */
+const isApp = Capacitor.isNativePlatform();
+const TOKEN_KEY = "solo-rise-token";
+
+async function saveToken(token: string | undefined) {
+  if (!isApp || !token) return;
+  setAuthToken(token);
+  await Preferences.set({ key: TOKEN_KEY, value: token });
+}
+async function loadToken() {
+  if (!isApp) return;
+  const { value } = await Preferences.get({ key: TOKEN_KEY });
+  setAuthToken(value);
+}
+async function clearToken() {
+  setAuthToken(null);
+  if (isApp) await Preferences.remove({ key: TOKEN_KEY });
+}
 
 // What onboarding sends to the backend
 export type ProfileInput = { displayName: string; username: string; avatar: string };
@@ -16,6 +39,7 @@ type AuthContextValue = {
   logout: () => Promise<void>;
   saveProfile: (data: ProfileInput) => Promise<void>;
   updateProfile: (profile: Profile) => void; // e.g. after a quest gives XP → Player Card updates instantly
+  deleteAccount: (password: string) => Promise<void>; // deletes the account + all data on the server
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -29,25 +53,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // On page load: ask the backend "am I logged in?" (it checks the cookie).
   // Note: when logged out, the browser console shows a red "401" for /api/auth/me — that's expected.
   useEffect(() => {
-    api<{ user: User }>("/auth/me")
+    loadToken() // app: load the saved token first (website: does nothing)
+      .then(() => api<{ user: User }>("/auth/me"))
       .then((data) => setUser(data.user))
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
 
+  // The server sends { user, token }. Website uses the cookie; the app keeps the token.
   async function login(email: string, password: string) {
-    const data = await api<{ user: User }>("/auth/login", { method: "POST", body: { email, password } });
+    const data = await api<{ user: User; token?: string }>("/auth/login", { method: "POST", body: { email, password } });
+    await saveToken(data.token);
     setUser(data.user);
   }
 
   // After signup the profile isn't finished yet, so the route guards send the user to /onboarding
   async function signup(email: string, password: string) {
-    const data = await api<{ user: User }>("/auth/register", { method: "POST", body: { email, password } });
+    const data = await api<{ user: User; token?: string }>("/auth/register", { method: "POST", body: { email, password } });
+    await saveToken(data.token);
     setUser(data.user);
   }
 
   async function logout() {
     await api("/auth/logout", { method: "POST" }).catch(() => {}); // log out locally even if this fails
+    await clearToken();
+    setUser(null);
+  }
+
+  // Delete account forever (asks the server to check the password first)
+  async function deleteAccount(password: string) {
+    await api("/auth/account", { method: "DELETE", body: { password } });
+    await clearToken();
     setUser(null);
   }
 
@@ -69,7 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, justOnboarded, clearJustOnboarded, login, signup, logout, saveProfile, updateProfile }}
+      value={{ user, loading, justOnboarded, clearJustOnboarded, login, signup, logout, saveProfile, updateProfile, deleteAccount }}
     >
       {children}
     </AuthContext.Provider>

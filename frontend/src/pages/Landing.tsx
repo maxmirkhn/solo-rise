@@ -2,12 +2,14 @@
 // Read it top to bottom: each section is a small component, and <Landing />
 // at the very bottom puts them together in order.
 //
-//   Navbar → Hero → Features → HowItWorks → FAQ → Footer
+//   Navbar → Hero (playable demo) → Features → RankLadder → HowItWorks → FAQ → Footer
 import Button from "../components/Button";
 import Card from "../components/Card";
+import DemoHero from "../components/DemoHero";
 import Icon from "../components/Icon";
 import Logo from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
+import { getRank } from "../lib/game";
 
 /* =====================================================================
    DATA — the text content lives here so it's easy to edit
@@ -32,7 +34,7 @@ const faqs = [
   { q: "Is Solo Rise free?", a: "Yes. Solo Rise is free to use." },
   { q: "What is a quest?", a: "A quest is any habit or task you want to do daily — like a 20 minute workout or reading 10 pages. Each quest is linked to a stat and gives XP." },
   { q: "How does leveling up work?", a: "Every 100 XP you earn raises your level by one. Higher levels unlock new rank titles." },
-  { q: "Does it work on my phone?", a: "Yes. It works in any browser, and you can install it like an app. An Android app is coming too." },
+  { q: "Does it work on my phone?", a: "Yes. It works in any browser, and you can install it like an app. There is an Android app too." },
   { q: "What happens if I miss a day?", a: "Your quests reset every day and your streak goes back to zero. Your XP and level stay — so just rise again." },
 ];
 
@@ -59,7 +61,7 @@ function SectionTitle({ label, title, subtitle }: { label: string; title: string
 function Navbar() {
   const { user } = useAuth(); // logged in? show "Open app" instead of Log in / Sign up
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-bg/70 backdrop-blur-md">
+    <header className="sticky top-0 z-50 border-b pt-[var(--safe-top)] border-border/60 bg-bg/70 backdrop-blur-md">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Logo />
 
@@ -85,64 +87,7 @@ function Navbar() {
   );
 }
 
-// Preview of the Player Card the user will get in P3 (fake data, just for show)
-function PlayerCardPreview() {
-  const stats = [
-    { name: "Strength", value: 62 },
-    { name: "Intelligence", value: 78 },
-    { name: "Discipline", value: 85 },
-  ];
-
-  return (
-    <Card className="w-full max-w-sm p-6 shadow-glow">
-      {/* Top row: avatar + name + level badge */}
-      <div className="flex items-center gap-4">
-        <div className="grid h-14 w-14 place-items-center rounded-2xl bg-glow text-xl font-extrabold text-white">
-          A
-        </div>
-        <div className="flex-1">
-          <p className="font-bold">Arin</p>
-          <p className="text-sm text-muted">@arin.rises</p>
-        </div>
-        <span className="rounded-lg border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">
-          LV 7
-        </span>
-      </div>
-
-      {/* Rank + XP bar */}
-      <div className="mt-6">
-        <div className="mb-2 flex justify-between text-sm">
-          <span className="font-semibold text-accent">Rising Warrior</span>
-          <span className="text-muted">72 / 100 XP</span>
-        </div>
-        <div className="h-2.5 overflow-hidden rounded-full bg-surface-2">
-          <div className="h-full w-[72%] rounded-full bg-glow" />
-        </div>
-      </div>
-
-      {/* Mini stats */}
-      <div className="mt-6 space-y-3">
-        {stats.map((s) => (
-          <div key={s.name} className="flex items-center gap-3 text-sm">
-            <span className="w-24 text-muted">{s.name}</span>
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
-              <div className="h-full rounded-full bg-primary/80" style={{ width: `${s.value}%` }} />
-            </div>
-            <span className="w-6 text-right font-semibold">{s.value}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* Streak */}
-      <div className="mt-6 flex items-center gap-2 rounded-xl bg-surface-2 px-4 py-3 text-sm">
-        <Icon name="flame" className="h-5 w-5 text-accent" />
-        <span><span className="font-bold">12 day</span> streak</span>
-      </div>
-    </Card>
-  );
-}
-
-// 2. HERO — the big headline at the top
+// 2. HERO — headline on the left, the PLAYABLE demo hero on the right (no login needed)
 function Hero() {
   return (
     <section id="top" className="relative overflow-hidden">
@@ -150,7 +95,7 @@ function Hero() {
       <div className="pointer-events-none absolute -top-32 left-1/2 h-96 w-96 -translate-x-[90%] rounded-full bg-primary/25 blur-3xl" />
       <div className="pointer-events-none absolute top-20 left-1/2 h-96 w-96 translate-x-[10%] rounded-full bg-accent/20 blur-3xl" />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-2">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-2">
         {/* Left: text */}
         <div className="animate-fade-up text-center lg:text-left">
           <span className="inline-block rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-muted">
@@ -166,13 +111,52 @@ function Hero() {
             <Button to="/signup" size="lg">Start your journey</Button>
             <Button href="#how" variant="secondary" size="lg">See how it works</Button>
           </div>
+          {/* Small honest facts that remove doubts */}
+          <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted lg:justify-start">
+            <li>✓ Free</li>
+            <li>✓ No ads</li>
+            <li>✓ Phone + computer</li>
+            <li className="hidden sm:list-item">✓ Delete your data anytime</li>
+          </ul>
         </div>
 
-        {/* Right: player card preview (appears slightly after the text) */}
+        {/* Right: playable demo — tick quests and watch your hero level up */}
         <div className="flex animate-fade-up justify-center lg:justify-end" style={{ animationDelay: "150ms" }}>
-          <PlayerCardPreview />
+          <DemoHero />
         </div>
       </div>
+    </section>
+  );
+}
+
+// RANK LADDER — shows what you're working toward (Novice → Legend), in each rank's color
+function RankLadder() {
+  const ladder = [1, 5, 10, 20, 35, 50].map((lvl) => ({ level: lvl, ...getRank(lvl) }));
+  return (
+    <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <SectionTitle
+        label="Ranks"
+        title="Climb from Novice to Legend"
+        subtitle="Every level brings you closer to the next rank — and your Player Card's glow changes color with it."
+      />
+      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {ladder.map((r, i) => (
+          <li
+            key={r.title}
+            className="animate-fade-up rounded-2xl border bg-surface/70 p-4 text-center transition-transform hover:-translate-y-1"
+            style={{ borderColor: `${r.color}55`, boxShadow: `0 0 24px ${r.color}1f`, animationDelay: `${i * 70}ms` }}
+          >
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted">Level {r.level}+</p>
+            <p className="mt-2 font-extrabold" style={{ color: r.color }}>
+              {r.title}
+            </p>
+            {/* Little bar that gets longer up the ladder */}
+            <div className="mx-auto mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
+              <div className="h-full rounded-full" style={{ width: `${((i + 1) / 6) * 100}%`, backgroundColor: r.color }} />
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -272,6 +256,7 @@ function Footer() {
           <a href="#features" className="hover:text-text">Features</a>
           <a href="#how" className="hover:text-text">How it works</a>
           <a href="#faq" className="hover:text-text">FAQ</a>
+          <a href="/privacy" className="hover:text-text">Privacy</a>
         </div>
         <p className="text-sm text-muted">© {new Date().getFullYear()} Solo Rise. Rise every day.</p>
       </div>
@@ -290,6 +275,7 @@ export default function Landing() {
       <main>
         <Hero />
         <Features />
+        <RankLadder />
         <HowItWorks />
         <FAQ />
       </main>

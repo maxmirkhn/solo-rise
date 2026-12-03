@@ -16,6 +16,7 @@ import Card from "./Card";
 import Icon from "./Icon";
 import LevelUp from "./LevelUp";
 import QuestForm from "./QuestForm";
+import ResetCountdown from "./ResetCountdown";
 
 // What the server answers when you tick a quest
 type CompleteResponse = { profile: Profile; xpGained: number; bonusXp: number; leveledUp: boolean; perfectDay: boolean };
@@ -145,6 +146,8 @@ export default function QuestBoard({ onChange }: { onChange?: () => void }) {
           {total > 0 && (
             <p className="text-sm text-muted">
               <span className="font-semibold text-text">{doneCount}</span> / {total} done
+              <span className="mx-1.5">·</span>
+              resets in <ResetCountdown className="text-text" />
             </p>
           )}
         </div>

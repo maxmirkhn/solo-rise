@@ -1,0 +1,28 @@
+# Render "Blueprint": tells Render how to run the backend.
+# Render → New → Blueprint → pick this GitHub repo → it reads this file.
+# See docs/DEPLOY.md for the full steps.
+services:
+  - type: web
+    name: solo-rise-api # becomes https://solo-rise-api.onrender.com (if the name is free)
+    runtime: node
+    plan: free
+    rootDir: backend
+    # --include=dev: we need TypeScript + Prisma CLI to build (NODE_ENV=production would skip them)
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "2" # Vercel → Render = 2 proxies
+      - key: JWT_SECRET
+        generateValue: true # Render creates a strong random secret
+      - key: DATABASE_URL
+        sync: false # you paste your Neon connection string in the Render dashboard
+      - key: CLIENT_URL
+        sync: false # you paste your Vercel URL, e.g. https://solo-rise.vercel.app
+      - key: RESEND_API_KEY
+        sync: false # for "Forgot password" emails (resend.com → API Keys)
+      - key: EMAIL_FROM
+        value: "Solo Rise <onboarding@resend.dev>" # change after verifying your own domain in Resend

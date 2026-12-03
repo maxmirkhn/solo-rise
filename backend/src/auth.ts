@@ -54,9 +54,10 @@ export function setAuthCookie(res: Response, token: string) {
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
     secure: isProd, // HTTPS only in production
-    // "lax" works locally (Vite proxies /api, so it's same-site).
-    // In production frontend + backend are on different domains, which needs "none" + secure.
-    sameSite: isProd ? "none" : "lax",
+    // "lax" = the browser only sends the cookie for requests from OUR site, not from other websites
+    // (protects against cross-site attacks). Works everywhere because the website always calls /api on
+    // its own domain: Vite proxy locally, Vercel rewrite online (frontend/vercel.json).
+    sameSite: "lax",
     maxAge: SEVEN_DAYS_MS,
     path: "/",
   });
@@ -66,7 +67,7 @@ export function clearAuthCookie(res: Response) {
   res.clearCookie(COOKIE_NAME, {
     httpOnly: true,
     secure: isProd,
-    sameSite: isProd ? "none" : "lax",
+    sameSite: "lax",
     path: "/",
   });
 }

@@ -1,0 +1,107 @@
+// Account page (/account): who you are, privacy link, log out, and DELETE ACCOUNT.
+// Opened by tapping your avatar (sidebar on desktop, top bar on phones).
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import AppShell from "../components/AppShell";
+import Avatar from "../components/Avatar";
+import Button from "../components/Button";
+import Card from "../components/Card";
+import Input from "../components/Input";
+import { useAuth } from "../context/AuthContext";
+
+export default function Account() {
+  const { user, logout, deleteAccount } = useAuth();
+  const navigate = useNavigate();
+  const profile = user?.profile;
+
+  // Delete flow: closed → open (asks for password) → deleting
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function handleLogout() {
+    await logout();
+    navigate("/");
+  }
+
+  async function handleDelete(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      await deleteAccount(password);
+      navigate("/"); // account is gone → back to the landing page
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <AppShell>
+      <h1 className="mb-6 animate-fade-up text-2xl font-extrabold tracking-tight sm:text-3xl">Account</h1>
+
+      {/* Who you are */}
+      <Card className="flex animate-fade-up items-center gap-4">
+        <Avatar id={profile?.avatar} size="md" />
+        <div className="min-w-0">
+          <p className="truncate font-bold">{profile?.displayName}</p>
+          <p className="truncate text-sm text-muted">@{profile?.username}</p>
+          <p className="truncate text-sm text-muted">{user?.email}</p>
+        </div>
+      </Card>
+
+      {/* Links */}
+      <Card className="mt-4 flex animate-fade-up flex-col gap-1 p-2">
+        <Link to="/privacy" className="rounded-xl px-4 py-3 text-sm font-semibold hover:bg-surface-2">
+          Privacy Policy
+        </Link>
+        <button type="button" onClick={handleLogout} className="rounded-xl px-4 py-3 text-left text-sm font-semibold hover:bg-surface-2 cursor-pointer">
+          Log out
+        </button>
+      </Card>
+
+      {/* Danger zone */}
+      <section className="mt-10">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-widest text-danger">Danger zone</h2>
+        <Card className="border-danger/40">
+          <p className="font-bold">Delete account</p>
+          <p className="mt-1 text-sm text-muted">
+            Permanently deletes your hero, quests, history, stats and badges. This can't be undone.
+          </p>
+
+          {!deleteOpen ? (
+            <Button variant="secondary" className="mt-4 !border-danger/50 !text-danger" onClick={() => setDeleteOpen(true)}>
+              Delete my account
+            </Button>
+          ) : (
+            <form onSubmit={handleDelete} className="mt-4 flex flex-col gap-4">
+              <Input
+                label="Type your password to confirm"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                autoFocus
+                onChange={(e) => setPassword(e.target.value)}
+                error={error}
+              />
+              <div className="flex gap-3">
+                <Button variant="secondary" onClick={() => { setDeleteOpen(false); setPassword(""); setError(""); }} disabled={busy}>
+                  Cancel
+                </Button>
+                <button
+                  type="submit"
+                  disabled={busy || !password}
+                  className="flex-1 rounded-xl bg-danger px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                >
+                  {busy ? "Deleting…" : "Delete forever"}
+                </button>
+              </div>
+            </form>
+          )}
+        </Card>
+      </section>
+    </AppShell>
+  );
+}

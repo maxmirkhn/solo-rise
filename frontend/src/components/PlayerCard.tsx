@@ -3,8 +3,9 @@
 // so the card visibly upgrades as you level (steel → blue → sky → violet → pink → gold).
 // P5: also shows the streak badge + 5 mini stat bars (when `stats` is loaded).
 import type { Profile, StatsData } from "../lib/api";
-import { XP_PER_LEVEL, getRank, xpIntoLevel } from "../lib/game";
+import { XP_PER_LEVEL, getRank, heroTitle, xpIntoLevel } from "../lib/game";
 import Avatar from "./Avatar";
+import XpRing from "./XpRing";
 import StatBars from "./StatBars";
 import StreakBadge from "./StreakBadge";
 
@@ -12,6 +13,7 @@ export default function PlayerCard({ profile, stats }: { profile: Profile; stats
   const rank = getRank(profile.level);
   const xp = xpIntoLevel(profile.xp);
   const xpLeft = XP_PER_LEVEL - xp;
+  const title = stats ? heroTitle(stats.stats) : null; // P7 idea: "The Scholar" etc. from your top stat
 
   return (
     <div
@@ -24,13 +26,19 @@ export default function PlayerCard({ profile, stats }: { profile: Profile; stats
 
       {/* Top: avatar + name + level */}
       <div className="relative flex items-center gap-4 sm:gap-5">
-        <Avatar id={profile.avatar} size="lg" />
+        {/* Avatar inside a ring that fills with XP toward the next level */}
+        <XpRing percent={(xp / XP_PER_LEVEL) * 100} size={96} color={rank.color}>
+          <Avatar id={profile.avatar} size="lg" />
+        </XpRing>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: rank.color }}>
             {rank.title}
           </p>
           <h2 className="truncate text-2xl font-extrabold tracking-tight sm:text-3xl">{profile.displayName}</h2>
-          <p className="truncate text-sm text-muted">@{profile.username}</p>
+          <p className="truncate text-sm text-muted">
+            @{profile.username}
+            {title && <span className="font-semibold text-text/80"> · {title}</span>}
+          </p>
         </div>
         {/* Level badge */}
         <div

@@ -9,19 +9,24 @@ import profileRoutes from "./routes/profile";
 import questRoutes from "./routes/quests";
 import statsRoutes from "./routes/stats";
 import achievementRoutes from "./routes/achievements";
+import progressRoutes from "./routes/progress";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 4000;
-const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+// Websites allowed to call this API. CLIENT_URL can hold several, separated by commas.
+const CLIENT_URLS = (process.env.CLIENT_URL || "http://localhost:5173").split(",").map((u) => u.trim());
+// The Android app (Capacitor) runs from these origins
+const APP_ORIGINS = ["https://localhost", "capacitor://localhost"];
 
-// On Render the app sits behind a proxy; this makes req.ip the real visitor IP (for rate limiting)
-app.set("trust proxy", 1);
+// How many proxies sit in front of us, so req.ip is the real visitor IP (used by rate limiting).
+// Locally / Render only: 1.  Vercel → Render: 2 (set TRUST_PROXY=2 on Render, see docs/DEPLOY.md).
+app.set("trust proxy", Number(process.env.TRUST_PROXY) || 1);
 
 /* ---------- Middleware (runs on every request, in order) ---------- */
 
-// Allow the frontend to call us and send cookies.
-// (Locally Vite proxies /api so this isn't needed, but production + Android will need it.)
-app.use(cors({ origin: CLIENT_URL, credentials: true }));
+// Allow the website + Android app to call us and send cookies.
+// (Locally Vite proxies /api so this isn't needed, but production + Android need it.)
+app.use(cors({ origin: [...CLIENT_URLS, ...APP_ORIGINS], credentials: true }));
 app.use(express.json({ limit: "10kb" })); // read JSON bodies (small limit = harder to abuse)
 app.use(cookieParser()); // read cookies into req.cookies
 
@@ -43,11 +48,15 @@ app.get("/api/health", (_req, res) => {
 
 app.use("/api/auth/login", authLimiter);
 app.use("/api/auth/register", authLimiter);
+app.use("/api/auth/forgot-password", authLimiter);
+app.use("/api/auth/reset-password", authLimiter);
+app.use("/api/auth/account", authLimiter); // password check → also limit guessing
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/quests", questRoutes);
 app.use("/api/stats", statsRoutes);
 app.use("/api/achievements", achievementRoutes);
+app.use("/api/progress", progressRoutes);
 
 // Any other /api URL → 404 as JSON
 app.use("/api", (_req, res) => {
