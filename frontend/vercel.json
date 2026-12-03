@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://solo-rise-api.onrender.com/api/:path*"
+     "destination": "https://solo-rise-1.onrender.com/api/:path*"
     },
     {
       "source": "/((?!api/).*)",
