@@ -78,7 +78,7 @@ It opens full-screen with the Solo Rise icon and a dark splash screen.
 Do this **after** step 3 (the app talks to your Vercel address from `frontend/.env.app`).
 
 ```
-cd d:\Development\WebProjects\NEXUS-OS\frontend
+cd d:\Development\WebProjects\solo-rise\frontend
 npm run android
 npx cap open android
 ```

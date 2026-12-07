@@ -1,1 +1,136 @@
-# NEXUS-OS
+# Solo Rise
+
+**Rise every day.** Solo Rise turns your daily habits into quests. Tick them off to earn XP, level up your hero, grow your stats, and keep your streak alive.
+
+It runs as a website, as an installable app (PWA), and as an Android app.
+
+## Features
+
+- **Daily quests**: add up to 20 habits. Each one has a stat (Strength, Intelligence, …) and a difficulty (10 / 20 / 30 / 50 XP). Quests reset at midnight in your own timezone.
+- **Levels and ranks**: every 100 XP is a new level. Ranks go Novice → Rising Warrior → Elite → Champion → Master → Legend.
+- **Perfect Day**: finish all of your quests (3 or more) to get a +25 XP bonus.
+- **Stats and streaks**: 5 stats grow from the quests you finish. Your streak forgives 1 missed day per week.
+- **Badges**: 14 achievements to unlock, each with a progress bar.
+- **Progress**: a 7-day XP chart, this week compared with last week, and your history for the last 14 days.
+- **Pomodoro timer**: 25 minutes of focus, then a 5-minute break. It's in the sidebar on desktop and in the top bar on phones.
+- **Try before signing up**: the landing page has a playable demo hero.
+- **Account**: forgot-password emails, account deletion, and a privacy policy page.
+
+## Tech stack
+
+| Part | Built with |
+|---|---|
+| Frontend (`frontend/`) | React 18, Vite 6, TypeScript, Tailwind CSS v4, React Router 7, vite-plugin-pwa |
+| Android app | Capacitor 8 (`frontend/android/`) |
+| Backend (`backend/`) | Node 20+, Express 5, Prisma 6, Zod, JWT (httpOnly cookie or Bearer token) |
+| Database | PostgreSQL on [Neon](https://neon.tech) |
+| Email | [Resend](https://resend.com), for forgot-password emails |
+| Hosting | Vercel (website) + Render (API) |
+
+## Getting started
+
+**You need:** Node.js 20 or newer, and a free Neon Postgres database.
+
+```bash
+# 1. Install everything (root, backend and frontend packages)
+npm run setup
+
+# 2. Create the backend settings file, then fill in the values
+cp backend/.env.example backend/.env
+
+# 3. Create the database tables
+npm run db:push
+
+# 4. Start the API and the website together
+npm run dev
+```
+
+Open **http://localhost:5173**. The API runs on **http://localhost:4000**, and Vite forwards `/api` to it.
+
+### Settings (`backend/.env`)
+
+| Name | What it is |
+|---|---|
+| `DATABASE_URL` | Your Neon Postgres connection string |
+| `JWT_SECRET` | A long random string that signs login tokens |
+| `PORT` | API port (default `4000`) |
+| `CLIENT_URL` | Frontend address, allowed by CORS (`http://localhost:5173`) |
+| `NODE_ENV` | `development` locally, `production` online |
+| `RESEND_API_KEY` | Optional. Without it, the password-reset link is printed in the terminal |
+| `EMAIL_FROM` | The sender for password-reset emails |
+
+To make a `JWT_SECRET`, run:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+```
+
+## Scripts
+
+Run these from the project root:
+
+| Command | What it does |
+|---|---|
+| `npm run setup` | Installs the root, backend and frontend packages |
+| `npm run dev` | Starts the API (port 4000) and the website (port 5173) |
+| `npm run dev:phone` | Same as `dev`, but also opens the website to other devices on your Wi-Fi |
+| `npm run db:push` | Updates the database to match `backend/prisma/schema.prisma` |
+| `npm run db:studio` | Opens Prisma Studio, a browser view of the database |
+
+Run these inside `frontend/`:
+
+| Command | What it does |
+|---|---|
+| `npm run build` | Type-checks and builds the website into `dist/` |
+| `npm run android` | Builds the app version and syncs it into the Android project |
+| `npm run icons` | Makes the PWA and Android icons from the logo files |
+
+## Project structure
+
+```
+├── backend/
+│   ├── prisma/schema.prisma   # Database tables
+│   └── src/
+│       ├── index.ts           # Express app, CORS, rate limits
+│       ├── auth.ts            # JWT + requireAuth
+│       ├── today.ts           # Dates in the user's timezone
+│       └── routes/            # auth, profile, quests, stats, achievements, progress
+├── frontend/
+│   ├── src/
+│   │   ├── pages/             # One file per page
+│   │   ├── components/        # AppShell, PlayerCard, QuestBoard, PomodoroTimer, …
+│   │   ├── context/           # AuthContext (who is logged in)
+│   │   └── lib/               # API helper, game rules, Pomodoro store
+│   ├── android/               # Capacitor Android project
+│   └── vercel.json            # Forwards /api to Render, serves the single-page app
+├── docs/                      # Deploy guide, testing checklist, progress notes
+└── render.yaml                # Render setup for the backend
+```
+
+## API
+
+Every route starts with `/api`. All of them except `health` and the auth routes need you to be logged in.
+
+| Area | Routes |
+|---|---|
+| Health | `GET /health` |
+| Auth | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password` · `GET /auth/me` · `DELETE /auth/account` |
+| Profile | `GET /profile/username-available?u=` · `PUT /profile` |
+| Quests | `GET /quests` · `POST /quests` · `PATCH /quests/:id` · `DELETE /quests/:id` · `POST /quests/:id/complete` · `DELETE /quests/:id/complete` |
+| Stats | `GET /stats` |
+| Badges | `GET /achievements` |
+| Progress | `GET /progress` |
+
+The browser sends an `X-Timezone` header, so the server knows when your day starts.
+
+## Deploying
+
+The setup is: Neon (database) → Render (API) → Vercel (website). Vercel forwards `/api/*` to Render, so the website and the API share one domain and login cookies keep working.
+
+[docs/DEPLOY.md](docs/DEPLOY.md) has the full steps, including building the Android APK.
+
+## More docs
+
+- [docs/DEPLOY.md](docs/DEPLOY.md): how to put it online and build the Android app
+- [docs/TESTING.md](docs/TESTING.md): manual test checklist
+- [docs/PROGRESS.md](docs/PROGRESS.md): what was built in each phase, plus an ideas list

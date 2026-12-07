@@ -8,6 +8,7 @@ import { useAuth } from "../context/AuthContext";
 import Avatar from "./Avatar";
 import Icon from "./Icon";
 import Logo from "./Logo";
+import PomodoroTimer, { PomodoroButton } from "./PomodoroTimer";
 
 // The app's sections. `to` = page link, `locked` = not built yet.
 const TABS = [
@@ -24,6 +25,7 @@ export default function AppShell({ children, toast: pageToast }: { children: Rea
   const navigate = useNavigate();
   const profile = user?.profile;
   const [toast, setToast] = useState(""); // "Quests unlock soon" message
+  const [timerOpen, setTimerOpen] = useState(false); // phone: Pomodoro pop-up
 
   // Hide the toast after 2 seconds
   useEffect(() => {
@@ -94,6 +96,10 @@ export default function AppShell({ children, toast: pageToast }: { children: Rea
             <div key={tab.label} className="contents">{renderTab(tab, "side")}</div>
           ))}
         </nav>
+        {/* Pomodoro: 25 min focus / 5 min break */}
+        <div className="mx-3">
+          <PomodoroTimer />
+        </div>
         {/* Who's logged in (click → Account page) + log out */}
         <div className="m-3 flex items-center gap-3 rounded-2xl border border-border bg-surface-2/60 p-3">
           <Link to="/account" className="flex min-w-0 flex-1 items-center gap-3 rounded-xl hover:opacity-80" title="Account">
@@ -118,11 +124,26 @@ export default function AppShell({ children, toast: pageToast }: { children: Rea
       {/* ---------- Phone top bar ---------- */}
       <header className="sticky top-0 z-40 flex h-[calc(3.5rem+var(--safe-top))] items-center pt-[var(--safe-top)] justify-between border-b border-border/60 bg-bg/80 px-4 backdrop-blur-md md:hidden">
         <Logo />
-        {/* Avatar → Account page (log out + delete account live there) */}
-        <Link to="/account" aria-label="Account" className="rounded-xl transition-transform active:scale-95">
-          <Avatar id={profile?.avatar} size="sm" />
-        </Link>
+        <div className="flex items-center gap-3">
+          <PomodoroButton open={timerOpen} onClick={() => setTimerOpen((o) => !o)} />
+          {/* Avatar → Account page (log out + delete account live there) */}
+          <Link to="/account" aria-label="Account" className="rounded-xl transition-transform active:scale-95">
+            <Avatar id={profile?.avatar} size="sm" />
+          </Link>
+        </div>
       </header>
+
+      {/* ---------- Phone Pomodoro pop-up (tap outside to close) ---------- */}
+      {timerOpen && (
+        <div className="fixed inset-0 z-50 md:hidden" onClick={() => setTimerOpen(false)}>
+          <div
+            className="absolute top-[calc(4rem+var(--safe-top))] right-4 w-64 animate-pop-in rounded-2xl bg-surface shadow-glow"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <PomodoroTimer />
+          </div>
+        </div>
+      )}
 
       {/* ---------- Page content ----------
           md:pl-64 = room for the sidebar on desktop; pb = room for the bottom bar on phones (+ the phone's own nav bar) */}
