@@ -7,7 +7,7 @@ Tick each box as you go. If something fails, note the step number and what you s
 ## 0. Start the app
 
 ```
-cd d:\Development\WebProjects\NEXUS-OS
+cd d:\Development\WebProjects\solo-rise
 npm run dev
 ```
 
@@ -140,7 +140,7 @@ Open **http://localhost:5173**. Stop the app with **Ctrl+C**.
 
 | What you see | Most likely cause | Fix |
 |---|---|---|
-| `npm error ... Could not read package.json` | Wrong folder | `cd d:\Development\WebProjects\NEXUS-OS` first |
+| `npm error ... Could not read package.json` | Wrong folder | `cd d:\Development\WebProjects\solo-rise` first |
 | Sign up / anything → **500** in Network tab | Backend not running, or tables missing | Check the terminal shows `[api] ✅ ... running`. If it does, run `npm run db:push` |
 | "Can't reach the server. Is the backend running?" | Backend stopped | Ctrl+C, then `npm run dev` again |
 | Red **401** on `/api/auth/me` in Console while logged out | Normal | Nothing — it's the "am I logged in?" check answering "no" |
