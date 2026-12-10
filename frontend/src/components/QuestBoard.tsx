@@ -19,12 +19,20 @@ import QuestForm from "./QuestForm";
 import ResetCountdown from "./ResetCountdown";
 
 // What the server answers when you tick a quest
-type CompleteResponse = { profile: Profile; xpGained: number; bonusXp: number; leveledUp: boolean; perfectDay: boolean };
+type CompleteResponse = {
+  profile: Profile;
+  xpGained: number;
+  bonusXp: number;
+  challengeBonus: number;
+  leveledUp: boolean;
+  perfectDay: boolean;
+};
 
 const GOLD = "#fbbf24";
 
 // onChange: called after a quest is ticked/unticked, so the page can refresh stats + streak (P5)
-export default function QuestBoard({ onChange }: { onChange?: () => void }) {
+// challengeOnly: show only challenge quests, without add/starter/Perfect Day extras (Challenges page)
+export default function QuestBoard({ onChange, challengeOnly = false }: { onChange?: () => void; challengeOnly?: boolean }) {
   const { user, updateProfile } = useAuth();
 
   const [quests, setQuests] = useState<Quest[] | null>(null); // null = still loading
@@ -86,7 +94,16 @@ export default function QuestBoard({ onChange }: { onChange?: () => void }) {
         const res = await api<CompleteResponse>(`/quests/${quest.id}/complete`, { method: "POST" });
         setQuests((qs) => qs!.map((q) => (q.id === quest.id ? { ...q, completedToday: true } : q)));
         updateProfile(res.profile); // Player Card XP bar moves
-        showFloat(quest.id, res.bonusXp ? `+${res.xpGained} XP  ·  +${res.bonusXp} Perfect Day!` : `+${res.xpGained} XP`);
+        showFloat(
+          quest.id,
+          [
+            `+${res.xpGained} XP`,
+            res.bonusXp && `+${res.bonusXp} Perfect Day!`,
+            res.challengeBonus > 0 && `+${res.challengeBonus} Challenge complete! 🏆`,
+          ]
+            .filter(Boolean)
+            .join("  ·  "),
+        );
         if (res.perfectDay) setPerfectDay(true);
         if (res.leveledUp) setLevelUp({ level: res.profile.level, previous: previousLevel });
       } else {
@@ -132,8 +149,9 @@ export default function QuestBoard({ onChange }: { onChange?: () => void }) {
     );
   }
 
-  const doneCount = quests.filter((q) => q.completedToday).length;
-  const total = quests.length;
+  const shown = challengeOnly ? quests.filter((q) => q.challenge) : quests;
+  const doneCount = shown.filter((q) => q.completedToday).length;
+  const total = shown.length;
   // Suggestions the user hasn't already added
   const starters = STARTER_QUESTS.filter((s) => !quests.some((q) => q.title.toLowerCase() === s.title.toLowerCase()));
 
@@ -142,7 +160,7 @@ export default function QuestBoard({ onChange }: { onChange?: () => void }) {
       {/* Header: title, counter, add button */}
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold">Today's Quests</h2>
+          <h2 className="text-lg font-bold">{challengeOnly ? "Today's Challenge Tasks" : "Today's Quests"}</h2>
           {total > 0 && (
             <p className="text-sm text-muted">
               <span className="font-semibold text-text">{doneCount}</span> / {total} done
@@ -151,7 +169,7 @@ export default function QuestBoard({ onChange }: { onChange?: () => void }) {
             </p>
           )}
         </div>
-        {total > 0 && (
+        {total > 0 && !challengeOnly && (
           <Button size="sm" onClick={() => setForm({})}>
             <Icon name="plus" className="h-4 w-4" /> Add
           </Button>
@@ -169,7 +187,7 @@ export default function QuestBoard({ onChange }: { onChange?: () => void }) {
       )}
 
       {/* Perfect Day banner / hint (idea #2) */}
-      {perfectDay ? (
+      {challengeOnly ? null : perfectDay ? (
         <div
           className="mb-4 flex animate-pop-in items-center gap-3 rounded-2xl border px-4 py-3"
           style={{ borderColor: `${GOLD}80`, backgroundColor: `${GOLD}14`, boxShadow: `0 0 30px ${GOLD}33` }}
@@ -199,7 +217,7 @@ export default function QuestBoard({ onChange }: { onChange?: () => void }) {
       )}
 
       {/* ---------- Empty board: starter quests (idea #1) ---------- */}
-      {total === 0 && (
+      {total === 0 && !challengeOnly && (
         <Card className="animate-fade-up text-center">
           <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl border border-primary/30 bg-primary/10 text-primary">
             <Icon name="sword" className="h-7 w-7" />
@@ -235,7 +253,7 @@ export default function QuestBoard({ onChange }: { onChange?: () => void }) {
       {/* ---------- Quest list ---------- */}
       {total > 0 && (
         <ul className="space-y-3">
-          {quests.map((q) => {
+          {shown.map((q) => {
             const stat = getStat(q.stat);
             const done = q.completedToday;
             return (
@@ -274,15 +292,25 @@ export default function QuestBoard({ onChange }: { onChange?: () => void }) {
                   </p>
                 </div>
 
-                {/* Edit */}
-                <button
-                  type="button"
-                  onClick={() => setForm({ quest: q })}
-                  className="rounded-lg p-2 text-muted hover:bg-surface-2 hover:text-text cursor-pointer"
-                  aria-label={`Edit ${q.title}`}
-                >
-                  <Icon name="pencil" className="h-4 w-4" />
-                </button>
+                {/* Edit (challenge quests show their challenge instead: they can't be edited) */}
+                {q.challenge ? (
+                  <span
+                    className="shrink-0 rounded-lg border border-border bg-surface-2/60 px-2 py-1 text-base"
+                    title={`Part of ${q.challenge.title}`}
+                    aria-label={`Part of ${q.challenge.title}`}
+                  >
+                    {q.challenge.emoji}
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setForm({ quest: q })}
+                    className="rounded-lg p-2 text-muted hover:bg-surface-2 hover:text-text cursor-pointer"
+                    aria-label={`Edit ${q.title}`}
+                  >
+                    <Icon name="pencil" className="h-4 w-4" />
+                  </button>
+                )}
 
                 {/* Floating "+20 XP" */}
                 {floats[q.id] && (

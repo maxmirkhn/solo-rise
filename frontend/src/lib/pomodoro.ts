@@ -4,7 +4,7 @@
 // a sleeping phone doesn't lose time.
 //
 // Usage in a component:  const p = usePomodoro();  p.mode, p.secondsLeft, p.running
-//                        startPause(), reset(), skip()
+//                        startPause(), reset(), skip(), setMode("break")
 import { useSyncExternalStore } from "react";
 
 export type PomodoroMode = "focus" | "break";
@@ -75,6 +75,7 @@ function tick() {
   if (saved.endsAt !== null && Date.now() >= saved.endsAt) {
     // Phase finished → switch and start the next one right away
     const mode: PomodoroMode = saved.mode === "focus" ? "break" : "focus";
+    if (saved.mode === "focus") addSession();
     chime();
     save({ mode, endsAt: Date.now() + DURATIONS[mode] * 1000, left: DURATIONS[mode] });
     return;
@@ -99,8 +100,35 @@ export function reset() {
 
 // Jump to the other phase (paused)
 export function skip() {
-  const mode: PomodoroMode = saved.mode === "focus" ? "break" : "focus";
+  setMode(saved.mode === "focus" ? "break" : "focus");
+}
+
+// Pick Focus or Break (paused, full length)
+export function setMode(mode: PomodoroMode) {
   save({ mode, endsAt: null, left: DURATIONS[mode] });
+}
+
+// ---------- Focus sessions finished today ----------
+
+const SESSIONS_KEY = "solo-rise-pomodoro-sessions";
+const today = () => new Date().toDateString();
+
+function loadSessions(): number {
+  try {
+    const s = JSON.parse(localStorage.getItem(SESSIONS_KEY) || "");
+    if (s && s.date === today() && typeof s.count === "number") return s.count;
+  } catch {
+    /* nothing saved yet */
+  }
+  return 0;
+}
+
+function addSession() {
+  localStorage.setItem(SESSIONS_KEY, JSON.stringify({ date: today(), count: loadSessions() + 1 }));
+}
+
+export function sessionsToday() {
+  return loadSessions();
 }
 
 // ---------- React hook ----------

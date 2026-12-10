@@ -1,6 +1,7 @@
 // Dashboard (Home tab) — only for logged-in, onboarded users (ProtectedRoute in App.tsx).
 // Shows: greeting + daily line, the Player Card (with streak + stats), and today's quests.
 import AppShell from "../components/AppShell";
+import ChallengeBanner from "../components/ChallengeBanner";
 import HeroAwakens from "../components/HeroAwakens";
 import PlayerCard from "../components/PlayerCard";
 import QuestBoard from "../components/QuestBoard";
@@ -32,6 +33,9 @@ export default function Dashboard() {
 
       {/* P7 idea: one-line recap of yesterday, once per day */}
       <YesterdayRecap />
+
+      {/* Today's challenge lesson, or an invite to start a challenge */}
+      <ChallengeBanner />
 
       <PlayerCard profile={profile} stats={stats} />
 

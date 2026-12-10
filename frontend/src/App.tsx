@@ -6,6 +6,8 @@
 //   /onboarding  Create your hero (logged in, profile not finished)
 //   /dashboard   Home             (logged in + onboarded)
 //   /quests      Quest board      (logged in + onboarded)
+//   /challenges  7-day plans      (logged in + onboarded)
+//   /focus       Pomodoro timer   (logged in + onboarded)
 //   /stats       Stats + streak   (logged in + onboarded)
 //   /badges      Achievements     (logged in + onboarded)
 //   /progress    Chart + history  (logged in + onboarded)
@@ -21,6 +23,8 @@ import AuthPage from "./pages/AuthPage";
 import Onboarding from "./pages/Onboarding";
 import Dashboard from "./pages/Dashboard";
 import Quests from "./pages/Quests";
+import Challenges from "./pages/Challenges";
+import Focus from "./pages/Focus";
 import Stats from "./pages/Stats";
 import Badges from "./pages/Badges";
 import Progress from "./pages/Progress";
@@ -44,7 +48,9 @@ export default function App() {
           <Route path="/onboarding" element={<OnboardingRoute><Onboarding /></OnboardingRoute>} />
           <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
           <Route path="/quests" element={<ProtectedRoute><Quests /></ProtectedRoute>} />
-          <Route path="/stats" element={<ProtectedRoute><Stats /></ProtectedRoute>} />
+          <Route path="/challenges" element={<ProtectedRoute><Challenges /></ProtectedRoute>} />
+          <Route path="/focus"element={<ProtectedRoute><Focus /></ProtectedRoute>} />
+          <Route path="/stats"element={<ProtectedRoute><Stats /></ProtectedRoute>} />
           <Route path="/badges" element={<ProtectedRoute><Badges /></ProtectedRoute>} />
           <Route path="/progress" element={<ProtectedRoute><Progress /></ProtectedRoute>} />
           <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />

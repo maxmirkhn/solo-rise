@@ -10,6 +10,7 @@ import questRoutes from "./routes/quests";
 import statsRoutes from "./routes/stats";
 import achievementRoutes from "./routes/achievements";
 import progressRoutes from "./routes/progress";
+import challengeRoutes from "./routes/challenges";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 4000;
@@ -57,6 +58,7 @@ app.use("/api/quests", questRoutes);
 app.use("/api/stats", statsRoutes);
 app.use("/api/achievements", achievementRoutes);
 app.use("/api/progress", progressRoutes);
+app.use("/api/challenges", challengeRoutes);
 
 // Any other /api URL → 404 as JSON
 app.use("/api", (_req, res) => {

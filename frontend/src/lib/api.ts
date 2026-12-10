@@ -27,6 +27,47 @@ export type Quest = {
   stat: string; // strength | intelligence | discipline | creativity | consistency
   xp: number; // 10 | 20 | 30 | 50
   completedToday: boolean;
+  challenge?: { emoji: string; title: string } | null; // set = added by a challenge (can't be edited)
+};
+
+export type ChallengeTemplate = {
+  key: string;
+  title: string;
+  emoji: string;
+  color: string;
+  tagline: string;
+  why: string;
+  totalDays: number;
+  quests: { title: string; stat: string; xp: number }[];
+  dayTitles: string[];
+};
+
+export type ChallengeDay = {
+  day: number;
+  date: string;
+  status: "done" | "missed" | "today" | "upcoming";
+  title: string;
+  tip: string | null; // null = not unlocked yet
+};
+
+export type ChallengesData = {
+  bonusXp: number; // XP for finishing every day
+  templates: ChallengeTemplate[];
+  current: {
+    id: string;
+    key: string;
+    title: string;
+    emoji: string;
+    color: string;
+    status: "active" | "completed";
+    bonusXp: number;
+    dayNumber: number;
+    totalDays: number;
+    daysDone: number;
+    days: ChallengeDay[];
+    quests: Omit<Quest, "challenge">[];
+  } | null;
+  history: { id: string; key: string; title: string; emoji: string; status: string; startDate: string; daysDone: number; totalDays: number }[];
 };
 
 export type StatsData = {
