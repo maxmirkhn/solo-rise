@@ -12,6 +12,8 @@ import { prisma } from "../db";
 import { requireAuth } from "../auth";
 import { todayFor } from "../today";
 import { publicUserSelect } from "./auth";
+import { getChallenge } from "../challenges";
+import { challengeBonusChange, settleRuns } from "../challengeProgress";
 
 const router = Router();
 router.use(requireAuth);
@@ -36,8 +38,16 @@ const levelFor = (xp: number) => Math.floor(xp / XP_PER_LEVEL) + 1;
 
 const profileSelect = publicUserSelect.profile.select;
 
-// What we send for each quest
-const questSelect = { id: true, title: true, stat: true, xp: true } as const;
+// What we read for each quest
+const questSelect = { id: true, title: true, stat: true, xp: true, challengeRun: { select: { key: true } } } as const;
+
+// What we send: challenge quests carry their challenge's emoji + title (shown instead of the edit button)
+function toQuest({ challengeRun, ...q }: { id: string; title: string; stat: string; xp: number; challengeRun: { key: string } | null }) {
+  const c = challengeRun && getChallenge(challengeRun.key);
+  return { ...q, challenge: c ? { emoji: c.emoji, title: c.title } : null };
+}
+
+const CHALLENGE_LOCKED = "This quest is part of a challenge. Quit the challenge on the Challenges tab to remove it.";
 
 /* =====================================================================
    VALIDATION
@@ -57,6 +67,7 @@ const questSchema = z.object({
 router.get("/", async (req, res) => {
   const today = todayFor(req);
   const userId = req.userId!;
+  await settleRuns(userId, today); // remove quests of challenges that ended
 
   const [quests, doneToday, bonus] = await Promise.all([
     prisma.quest.findMany({ where: { userId }, orderBy: { createdAt: "asc" }, select: questSelect }),
@@ -68,7 +79,7 @@ router.get("/", async (req, res) => {
   res.json({
     today,
     perfectDay: !!bonus,
-    quests: quests.map((q) => ({ ...q, completedToday: doneIds.has(q.id) })),
+    quests: quests.map((q) => ({ ...toQuest(q), completedToday: doneIds.has(q.id) })),
   });
 });
 
@@ -87,7 +98,7 @@ router.post("/", async (req, res) => {
   }
 
   const quest = await prisma.quest.create({ data: { ...parsed.data, userId: req.userId! }, select: questSelect });
-  res.status(201).json({ quest: { ...quest, completedToday: false } });
+  res.status(201).json({ quest: { ...toQuest(quest), completedToday: false } });
 });
 
 /* ---------- PATCH /:id ---------- */
@@ -98,21 +109,30 @@ router.patch("/:id", async (req, res) => {
     return;
   }
 
-  // updateMany with userId = you can only edit YOUR quests
-  const { count } = await prisma.quest.updateMany({ where: { id: req.params.id, userId: req.userId! }, data: parsed.data });
-  if (count === 0) {
+  // userId in the filter = you can only edit YOUR quests
+  const existing = await prisma.quest.findFirst({ where: { id: req.params.id, userId: req.userId! } });
+  if (!existing) {
     res.status(404).json({ error: "Quest not found" });
     return;
   }
+  if (existing.challengeRunId) {
+    res.status(403).json({ error: CHALLENGE_LOCKED });
+    return;
+  }
 
-  const quest = await prisma.quest.findUnique({ where: { id: req.params.id }, select: questSelect });
+  const quest = await prisma.quest.update({ where: { id: existing.id }, data: parsed.data, select: questSelect });
   const done = await prisma.questCompletion.findUnique({ where: { questId_date: { questId: req.params.id, date: todayFor(req) } } });
   // Note: if it was already done today, the XP already earned doesn't change (the completion keeps its own copy)
-  res.json({ quest: { ...quest, completedToday: !!done } });
+  res.json({ quest: { ...toQuest(quest), completedToday: !!done } });
 });
 
 /* ---------- DELETE /:id ---------- */
 router.delete("/:id", async (req, res) => {
+  const locked = await prisma.quest.count({ where: { id: req.params.id, userId: req.userId!, challengeRunId: { not: null } } });
+  if (locked) {
+    res.status(403).json({ error: CHALLENGE_LOCKED });
+    return;
+  }
   // Completions are kept (questId becomes null) so XP history stays correct
   const { count } = await prisma.quest.deleteMany({ where: { id: req.params.id, userId: req.userId! } });
   if (count === 0) {
@@ -137,7 +157,9 @@ router.post("/:id/complete", async (req, res) => {
     // A transaction = all steps succeed together, or none of them happen
     const result = await prisma.$transaction(async (tx) => {
       // 1. Record the completion. If it already exists today, the unique rule throws P2002.
-      await tx.questCompletion.create({ data: { userId, questId: quest.id, stat: quest.stat, xp: quest.xp, date: today } });
+      await tx.questCompletion.create({
+        data: { userId, questId: quest.id, stat: quest.stat, xp: quest.xp, date: today, challengeRunId: quest.challengeRunId },
+      });
 
       // 2. Perfect Day? All (3+) quests done today → bonus, at most once per day
       let bonusXp = 0;
@@ -154,13 +176,16 @@ router.post("/:id/complete", async (req, res) => {
         if (created.count === 1) bonusXp = PERFECT_DAY_BONUS;
       }
 
-      // 3. Add XP and recalculate the level
+      // 3. Challenge quest? Every day of the challenge done → completion bonus
+      const challengeBonus = quest.challengeRunId ? await challengeBonusChange(tx, quest.challengeRunId) : 0;
+
+      // 4. Add XP and recalculate the level
       const before = await tx.profile.findUniqueOrThrow({ where: { userId }, select: { level: true } });
-      const updated = await tx.profile.update({ where: { userId }, data: { xp: { increment: quest.xp + bonusXp } } });
+      const updated = await tx.profile.update({ where: { userId }, data: { xp: { increment: quest.xp + bonusXp + challengeBonus } } });
       const newLevel = levelFor(updated.xp);
       const profile = await tx.profile.update({ where: { userId }, data: { level: newLevel }, select: profileSelect });
 
-      return { profile, xpGained: quest.xp, bonusXp, leveledUp: newLevel > before.level };
+      return { profile, xpGained: quest.xp, bonusXp, challengeBonus, leveledUp: newLevel > before.level };
     });
 
     res.json({ ...result, perfectDay: result.bonusXp > 0 });
@@ -191,6 +216,9 @@ router.delete("/:id/complete", async (req, res) => {
       await tx.dailyBonus.delete({ where: { id: bonus.id } });
       lostXp += bonus.xp;
     }
+
+    // A challenge day isn't complete any more → take back the challenge bonus (if it was given)
+    if (completion.challengeRunId) lostXp -= await challengeBonusChange(tx, completion.challengeRunId);
 
     const current = await tx.profile.findUniqueOrThrow({ where: { userId }, select: { xp: true } });
     const xp = Math.max(0, current.xp - lostXp); // never below 0

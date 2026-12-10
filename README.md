@@ -12,7 +12,8 @@ It runs as a website, as an installable app (PWA), and as an Android app.
 - **Stats and streaks**: 5 stats grow from the quests you finish. Your streak forgives 1 missed day per week.
 - **Badges**: 14 achievements to unlock, each with a progress bar.
 - **Progress**: a 7-day XP chart, this week compared with last week, and your history for the last 14 days.
-- **Pomodoro timer**: 25 minutes of focus, then a 5-minute break. It's in the sidebar on desktop and in the top bar on phones.
+- **Challenges**: ready-made 7-day plans (Phone Reset, Mentality Reset, Morning Routine, Dopamine Detox, Fitness Kickstart, Study Sprint). One tap adds the daily tasks to your quests, a new lesson unlocks each day, and finishing every day gives +100 XP. Add your own in `backend/src/challenges.ts`.
+- **Focus mode**: a Pomodoro page (25 minutes of focus, then a 5-minute break) with a ring timer and a count of today's sessions. Open it from the Focus tab; the timer keeps running on other tabs.
 - **Try before signing up**: the landing page has a playable demo hero.
 - **Account**: forgot-password emails, account deletion, and a privacy policy page.
 
@@ -98,7 +99,7 @@ Run these inside `frontend/`:
 ├── frontend/
 │   ├── src/
 │   │   ├── pages/             # One file per page
-│   │   ├── components/        # AppShell, PlayerCard, QuestBoard, PomodoroTimer, …
+│   │   ├── components/        # AppShell, PlayerCard, QuestBoard, …
 │   │   ├── context/           # AuthContext (who is logged in)
 │   │   └── lib/               # API helper, game rules, Pomodoro store
 │   ├── android/               # Capacitor Android project

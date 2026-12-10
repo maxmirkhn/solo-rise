@@ -23,6 +23,7 @@ model User {
   completions QuestCompletion[]
   bonuses     DailyBonus[]
   resets      PasswordReset[]
+  challenges  ChallengeRun[]
 }
 
 // The player's game data. Created empty at signup, filled in during onboarding (P3).
@@ -53,6 +54,11 @@ model Quest {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Set when the quest was added by a challenge. It can't be edited or deleted,
+  // and it's removed automatically when the challenge ends.
+  challengeRunId String?
+  challengeRun   ChallengeRun? @relation(fields: [challengeRunId], references: [id], onDelete: SetNull)
+
   completions QuestCompletion[]
 
   @@index([userId])
@@ -70,6 +76,7 @@ model QuestCompletion {
   stat      String
   xp        Int
   date      String // the user's local day, "YYYY-MM-DD"
+  challengeRunId String? // copied from the quest, so challenge progress survives the quest being removed
   createdAt DateTime @default(now())
 
   @@unique([questId, date]) // the database itself blocks completing a quest twice on one day
@@ -86,6 +93,24 @@ model DailyBonus {
   createdAt DateTime @default(now())
 
   @@unique([userId, date])
+}
+
+// One attempt at a challenge (templates live in src/challenges.ts).
+// A day counts as done when ALL the challenge's quests were ticked that day.
+model ChallengeRun {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String // template key, e.g. "phone-reset"
+  startDate String // "YYYY-MM-DD" (day 1)
+  endDate   String // "YYYY-MM-DD" (last day)
+  status    String   @default("active") // active | completed (every day done) | ended (time ran out) | quit
+  bonusXp   Int      @default(0) // completion bonus given (0 until every day is done)
+  createdAt DateTime @default(now())
+
+  quests Quest[]
+
+  @@index([userId, status])
 }
 
 // Forgot password: a one-time reset link (valid 30 minutes).

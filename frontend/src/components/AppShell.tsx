@@ -1,6 +1,7 @@
 // AppShell: the frame around every logged-in page.
 //   Desktop (md and up): sidebar on the left
 //   Phone:               small top bar + bottom tab bar
+// The Focus tab shows the Pomodoro time left while the timer runs.
 // Locked tabs show 🔒 and a little "Unlocks soon" message — each one opens in a later phase.
 import { useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
@@ -8,16 +9,32 @@ import { useAuth } from "../context/AuthContext";
 import Avatar from "./Avatar";
 import Icon from "./Icon";
 import Logo from "./Logo";
-import PomodoroTimer, { PomodoroButton } from "./PomodoroTimer";
+import { formatTime, usePomodoro } from "../lib/pomodoro";
 
-// The app's sections. `to` = page link, `locked` = not built yet.
-const TABS = [
+// The app's sections. `to` = page link, `locked` = not built yet, `short` = label in the phone bottom bar.
+type Tab = { label: string; short?: string; icon: string; to: string; locked: boolean };
+const TABS: Tab[] = [
   { label: "Home", icon: "home", to: "/dashboard", locked: false },
   { label: "Quests", icon: "sword", to: "/quests", locked: false }, // unlocked in P4
+  { label: "Challenges", short: "Challenge", icon: "flag", to: "/challenges", locked: false }, // 7-day plans
+  { label: "Focus", icon: "timer", to: "/focus", locked: false }, // Pomodoro page
   { label: "Stats", icon: "chart", to: "/stats", locked: false }, // unlocked in P5
   { label: "Badges", icon: "trophy", to: "/badges", locked: false }, // unlocked in P6
   { label: "Progress", icon: "trend", to: "/progress", locked: false }, // unlocked in P7
 ];
+
+// Time left on the Focus tab while the Pomodoro timer runs (own component, so
+// only this little label re-renders every second, not the whole page)
+function FocusTime({ variant }: { variant: "side" | "bottom" }) {
+  const { mode, running, secondsLeft } = usePomodoro();
+  if (!running) return null;
+  const color = mode === "focus" ? "text-primary" : "text-success";
+  return variant === "side" ? (
+    <span className={`ml-auto font-mono text-xs tabular-nums ${color}`}>{formatTime(secondsLeft)}</span>
+  ) : (
+    <span className={`absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full ${mode === "focus" ? "bg-primary" : "bg-success"}`} />
+  );
+}
 
 // toast (optional): a message from the page, e.g. "🔥 Streak saved! Day 6"
 export default function AppShell({ children, toast: pageToast }: { children: ReactNode; toast?: string }) {
@@ -25,7 +42,6 @@ export default function AppShell({ children, toast: pageToast }: { children: Rea
   const navigate = useNavigate();
   const profile = user?.profile;
   const [toast, setToast] = useState(""); // "Quests unlock soon" message
-  const [timerOpen, setTimerOpen] = useState(false); // phone: Pomodoro pop-up
 
   // Hide the toast after 2 seconds
   useEffect(() => {
@@ -41,11 +57,12 @@ export default function AppShell({ children, toast: pageToast }: { children: Rea
 
   // Draws one tab item. `variant` decides sidebar (row) vs bottom bar (stacked) look.
   // (A plain function we call, not a <Component>, so React doesn't rebuild the tabs on every render.)
-  function renderTab(tab: (typeof TABS)[number], variant: "side" | "bottom") {
+  function renderTab(tab: Tab, variant: "side" | "bottom") {
     const layout =
       variant === "side"
         ? "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold"
-        : "flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-semibold";
+        : "flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-[10px] font-semibold";
+    const label = variant === "bottom" ? (tab.short ?? tab.label) : tab.label;
 
     if (tab.locked) {
       return (
@@ -78,8 +95,12 @@ export default function AppShell({ children, toast: pageToast }: { children: Rea
           }`
         }
       >
-        <Icon name={tab.icon} className="h-5 w-5" />
-        {tab.label}
+        <span className="relative">
+          <Icon name={tab.icon} className="h-5 w-5" />
+          {tab.to === "/focus" && variant === "bottom" && <FocusTime variant="bottom" />}
+        </span>
+        <span className="max-w-full truncate">{label}</span>
+        {tab.to === "/focus" && variant === "side" && <FocusTime variant="side" />}
       </NavLink>
     );
   }
@@ -96,10 +117,6 @@ export default function AppShell({ children, toast: pageToast }: { children: Rea
             <div key={tab.label} className="contents">{renderTab(tab, "side")}</div>
           ))}
         </nav>
-        {/* Pomodoro: 25 min focus / 5 min break */}
-        <div className="mx-3">
-          <PomodoroTimer />
-        </div>
         {/* Who's logged in (click → Account page) + log out */}
         <div className="m-3 flex items-center gap-3 rounded-2xl border border-border bg-surface-2/60 p-3">
           <Link to="/account" className="flex min-w-0 flex-1 items-center gap-3 rounded-xl hover:opacity-80" title="Account">
@@ -124,26 +141,11 @@ export default function AppShell({ children, toast: pageToast }: { children: Rea
       {/* ---------- Phone top bar ---------- */}
       <header className="sticky top-0 z-40 flex h-[calc(3.5rem+var(--safe-top))] items-center pt-[var(--safe-top)] justify-between border-b border-border/60 bg-bg/80 px-4 backdrop-blur-md md:hidden">
         <Logo />
-        <div className="flex items-center gap-3">
-          <PomodoroButton open={timerOpen} onClick={() => setTimerOpen((o) => !o)} />
-          {/* Avatar → Account page (log out + delete account live there) */}
-          <Link to="/account" aria-label="Account" className="rounded-xl transition-transform active:scale-95">
-            <Avatar id={profile?.avatar} size="sm" />
-          </Link>
-        </div>
+        {/* Avatar → Account page (log out + delete account live there) */}
+        <Link to="/account" aria-label="Account" className="rounded-xl transition-transform active:scale-95">
+          <Avatar id={profile?.avatar} size="sm" />
+        </Link>
       </header>
-
-      {/* ---------- Phone Pomodoro pop-up (tap outside to close) ---------- */}
-      {timerOpen && (
-        <div className="fixed inset-0 z-50 md:hidden" onClick={() => setTimerOpen(false)}>
-          <div
-            className="absolute top-[calc(4rem+var(--safe-top))] right-4 w-64 animate-pop-in rounded-2xl bg-surface shadow-glow"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <PomodoroTimer />
-          </div>
-        </div>
-      )}
 
       {/* ---------- Page content ----------
           md:pl-64 = room for the sidebar on desktop; pb = room for the bottom bar on phones (+ the phone's own nav bar) */}
