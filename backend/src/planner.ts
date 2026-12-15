@@ -1,0 +1,352 @@
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
+import { addDays, weekOf, daysBetween } from "./today";
+
+const date = z.iso.date().refine((d) => d >= "0001-01-08" && d <= "9999-12-24");
+const fields = { title: z.string().trim().min(1).max(160), points: z.union([z.literal(0), z.literal(5)]).optional() };
+const repeat = z.enum(["once", "daily", "weekly"]);
+export const action = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("save"), date, id: z.string().optional(), to: date, repeat, ...fields }),
+  z.object({ kind: z.literal("remove"), date, id: z.string(), series: z.boolean() }),
+  z.object({ kind: z.literal("order"), date, id: z.string(), delta: z.union([z.literal(-1), z.literal(1)]) }),
+  z.object({ kind: z.literal("check"), date, id: z.string(), done: z.boolean(), finish: z.boolean().optional() }),
+  z.object({ kind: z.literal("copy"), date, to: date, week: z.boolean() }),
+  z.object({
+    kind: z.literal("start"),
+    id: z.string().optional(),
+    seconds: z.number().int().min(60).max(86400),
+    rest: z.boolean(),
+  }),
+  z.object({ kind: z.enum(["pause", "resume", "stop", "skip", "reset"]) }),
+]);
+type Task = { id: string; title: string; points: number; done: boolean };
+type Rule = Omit<Task, "done"> & { workdays?: boolean; start: string; until?: string; repeat: "daily" | "weekly" };
+type Timer = {
+  id?: string;
+  title: string;
+  rest: boolean;
+  remaining: number;
+  total: number;
+  since: number | null;
+  date: string;
+};
+export type Plan = {
+  version: number;
+  start: string;
+  scoringFrom?: string;
+  upgraded?: boolean;
+  rules: Rule[];
+  days: Record<string, Task[]>;
+  celebrated: string[];
+  focus: Record<string, number>;
+  sessions: Record<string, number>;
+  timer: Timer | null;
+};
+export function createPlan(today: string): Plan {
+  const start = weekOf(today);
+  return {
+    version: 0,
+    start: today,
+    scoringFrom: start,
+    rules: ["Solve one DSA problem", "Revise one DSA problem", "Learn backend development", "English practice"].map(
+      (title) => ({ title, id: randomUUID(), start, repeat: "daily", workdays: true, points: 5 }),
+    ),
+    days: {},
+    celebrated: [],
+    focus: {},
+    sessions: {},
+    timer: null,
+  };
+}
+// Only modified dates need a snapshot. Untouched dates inherit the rules active on that date.
+const sunday = (d: string) => new Date(d).getUTCDay() === 0;
+function rawTasks(p: Plan, date: string): Task[] {
+  return (
+    p.days[date] ??
+    p.rules
+      .filter(
+        (r) =>
+          r.start <= date &&
+          (!r.workdays || !sunday(date)) &&
+          (!r.until || date < r.until) &&
+          (r.repeat === "daily" || daysBetween(r.start, date) % 7 === 0),
+      )
+      .map(({ id, title, points }) => ({ id, title, points, done: false }))
+  );
+}
+// Old rows keep their original rewards. Derive scores without rewriting the stored task definitions.
+// Materializing an edited day also pins its bonus identity, even if the user reorders it.
+export function tasks(p: Plan, date: string): Task[] {
+  const rows = rawTasks(p, date);
+  if (!p.scoringFrom || date < p.scoringFrom) return rows;
+  let slots = 4;
+  return rows.map((t) => {
+    const main = t.points > 0 && slots > 0;
+    if (main) slots--;
+    return { ...t, points: main ? 5 : 0 };
+  });
+}
+const capacityMessage =
+  "Your day is full. You can plan four main tasks and one Bonus. Move a task to another day first.";
+function checkCapacity(rows: Task[]) {
+  ensure(rows.length <= 5, capacityMessage);
+  ensure(
+    rows.filter((t) => t.points > 0).length <= 4,
+    "Four main tasks are already planned. Only a zero-point Bonus can be added.",
+  );
+  ensure(rows.filter((t) => !t.points).length <= 1, "There’s already a Bonus on this day.");
+}
+// Between rule boundaries the schedule repeats weekly. Check each weekday in each interval,
+// plus every explicitly edited date, so even a distant conflicting repeat is caught.
+function validateSeries(p: Plan, start: string, repeat: "daily" | "weekly") {
+  const edges = new Set([
+    start,
+    ...p.rules.flatMap((r) => (r.until ? [r.start, r.until] : [r.start])).filter((d) => d >= start),
+  ]);
+  const occurs = (d: string) =>
+    d >= start && (sunday(start) || !sunday(d)) && (repeat === "daily" || daysBetween(start, d) % 7 === 0);
+  for (const edge of edges)
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(edge, i);
+      if (occurs(d)) checkCapacity(rawTasks({ ...p, days: {} }, d));
+    }
+  for (const [d, items] of Object.entries(p.days)) if (occurs(d)) checkCapacity(items);
+}
+function summary(p: Plan, date: string) {
+  const fixed = !!p.scoringFrom && date >= p.scoringFrom,
+    rest = fixed && sunday(date);
+  const list = tasks(p, date),
+    done = list.filter((t) => t.done);
+  const sum = (ts: Task[]) => ts.reduce((n, t) => n + t.points, 0);
+  return {
+    date,
+    rest,
+    fixed,
+    target: fixed ? (rest ? 0 : 20) : sum(list),
+    earned: rest ? 0 : sum(done),
+    count: done.length,
+    total: list.length,
+    qualified: fixed ? !rest && sum(done) === 20 : list.length > 0 && list.length === done.length,
+    ms: p.focus[date] ?? 0,
+  };
+}
+export function snapshot(p: Plan, today: string, anchor: string, now: number) {
+  const monday = weekOf(anchor);
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(monday, i);
+    return {
+      ...summary(p, date),
+      tasks: tasks(p, date).map((t) => ({
+        ...t,
+        points: p.scoringFrom && date >= p.scoringFrom && sunday(date) ? 0 : t.points,
+        repeat: p.rules.find((r) => r.id === t.id && (!r.until || date < r.until))?.repeat ?? "once",
+      })),
+    };
+  });
+  const history = [];
+  let run = 0,
+    longest = 0,
+    current = 0;
+  for (let d = p.start < today ? p.start : today; d <= today; d = addDays(d, 1)) {
+    const day = summary(p, d);
+    history.push(day);
+    if (day.rest) continue;
+    if (day.qualified) run++;
+    else if (d !== today) run = 0;
+    longest = Math.max(longest, run);
+    current = run;
+  }
+  return {
+    today,
+    transition: p.scoringFrom === today && !!p.upgraded,
+    week,
+    history,
+    current,
+    longest,
+    version: p.version,
+    timer: p.timer,
+    now,
+    sessions: p.sessions[today] ?? 0,
+  };
+}
+export class Conflict extends Error {}
+function ensure(ok: unknown, msg = "This plan has changed. Please try again."): asserts ok {
+  if (!ok) throw new Conflict(msg);
+}
+
+// Settle a running interval exactly once under the account row lock. Split at local midnight.
+export function settle(p: Plan, now: number, dayAt: (ms: number) => string, force = false) {
+  const t = p.timer;
+  if (!t || t.since === null || (!force && now < t.since + t.remaining)) return false;
+  const end = Math.min(now, t.since + t.remaining);
+  let start = t.since;
+  if (!t.rest) {
+    while (start < end) {
+      const date = dayAt(start);
+      let boundary = end;
+      if (dayAt(end - 1) !== date) {
+        let lo = start,
+          hi = end;
+        while (hi - lo > 1) {
+          const m = Math.floor((lo + hi) / 2);
+          if (dayAt(m) === date) lo = m;
+          else hi = m;
+        }
+        boundary = hi;
+      }
+      p.focus[date] = (p.focus[date] ?? 0) + boundary - start;
+      start = boundary;
+    }
+    if (end === t.since + t.remaining) {
+      const d = dayAt(end - 1);
+      p.sessions[d] = (p.sessions[d] ?? 0) + 1;
+    }
+  }
+  t.remaining = Math.max(0, t.remaining - Math.max(0, end - t.since));
+  t.since = null;
+  return true;
+}
+export function apply(p: Plan, a: z.infer<typeof action>, today: string, now: number, dayAt: (ms: number) => string) {
+  // A rejected recurring change must leave the source and every destination untouched.
+  const draft = structuredClone(p);
+  const celebrate = mutate(draft, a, today, now, dayAt);
+  Object.assign(p, draft);
+  return celebrate;
+}
+function mutate(p: Plan, a: z.infer<typeof action>, today: string, now: number, dayAt: (ms: number) => string) {
+  if (today < p.start) p.start = today;
+  if (a.kind === "start") {
+    ensure(!p.timer?.remaining, "Stop your current session first.");
+    const task = tasks(p, today).find((t) => t.id === a.id);
+    ensure(!a.id || (task && !task.done));
+    p.timer = {
+      id: a.id,
+      date: today,
+      title: task?.title ?? (a.rest ? "Break" : "Focus"),
+      total: a.seconds * 1000,
+      remaining: a.seconds * 1000,
+      since: now,
+      rest: a.rest,
+    };
+    return false;
+  }
+  if (a.kind === "reset" || a.kind === "skip") {
+    const t = p.timer;
+    ensure(t);
+    settle(p, now, dayAt, true);
+    const rest = a.kind === "skip" ? !t.rest : t.rest;
+    const total = a.kind === "skip" ? (rest ? 300000 : 1500000) : t.total;
+    p.timer = {
+      ...t,
+      ...(a.kind === "skip" ? { id: undefined, title: rest ? "Break" : "Focus", date: today } : {}),
+      rest,
+      since: null,
+      total,
+      remaining: total,
+    };
+    return false;
+  }
+  if (a.kind === "pause" || a.kind === "stop" || a.kind === "resume") {
+    ensure(p.timer);
+    if (a.kind === "resume") {
+      ensure(p.timer.remaining && p.timer.since === null);
+      p.timer.since = now;
+    } else {
+      settle(p, now, dayAt, true);
+      if (a.kind === "stop") p.timer = null;
+    }
+    return false;
+  }
+  if (!("date" in a)) return false;
+  const d = a.date;
+  const editable = (s: string) => ensure(s >= today, "Past plans are read-only.");
+  const list = (s: string) => (p.days[s] = tasks(p, s));
+  if (a.kind === "copy") {
+    ensure(!a.week || addDays(a.to, 6) >= today, "Select a current or future week.");
+    ensure(d >= weekOf(p.start), "No earlier plan to copy.");
+    const copies = Array.from({ length: a.week ? 7 : 1 }, (_, i) =>
+      tasks(p, addDays(d, i)).map((t, index) => ({
+        ...t,
+        points: t.points && (addDays(d, i) >= p.scoringFrom! || index < 4) ? 5 : 0,
+        id: randomUUID(),
+        done: false,
+      })),
+    );
+    copies.forEach((items, i) => {
+      const dest = addDays(a.to, i);
+      if (a.week && dest < today) return;
+      editable(dest);
+      ensure(!tasks(p, dest).some((t) => t.done), "Choose a destination without completed work.");
+      ensure(!(p.timer?.id && p.timer.date === dest), "Stop your focus session before replacing this day.");
+      checkCapacity(items);
+      p.days[dest] = items;
+    });
+    return false;
+  }
+  editable(d);
+  const items = list(d),
+    i = items.findIndex((t) => t.id === a.id),
+    t = items[i];
+  if (a.kind === "check") {
+    ensure(d === today && t);
+    if (a.finish && p.timer?.id === a.id) {
+      settle(p, now, dayAt, true);
+      p.timer = null;
+    }
+    t.done = a.done;
+    if (a.done && t.points > 0 && summary(p, d).qualified && !p.celebrated.includes(d)) {
+      p.celebrated.push(d);
+      return true;
+    }
+  } else if (a.kind === "order") {
+    ensure(t && items[i + a.delta]);
+    items.splice(i, 1);
+    items.splice(i + a.delta, 0, t);
+  } else {
+    if (a.id) ensure(t);
+    if (t && p.timer?.id === t.id && p.timer.date === d) {
+      ensure(
+        a.kind === "save" && a.to === d && a.repeat === "once",
+        "Stop your focus session before changing its schedule.",
+      );
+      p.timer.title = a.title;
+    }
+    if (a.kind === "save") {
+      editable(a.to);
+      ensure(!t?.done || a.to === d, "Undo before moving a completed task.");
+    }
+    const series = a.kind === "remove" ? a.series : a.repeat !== "once";
+    if (t && series) {
+      const rule = p.rules.find((r) => r.id === t.id);
+      if (rule) rule.until = d;
+      for (const key of Object.keys(p.days))
+        if (key > d) p.days[key] = p.days[key].filter((x) => x.id !== t.id || x.done);
+    }
+    if (t) items.splice(i, 1);
+    if (a.kind === "save") {
+      const id = series || a.to !== d || !t ? randomUUID() : t.id;
+      const dest = a.to === d ? items : list(a.to);
+      const sameDay = !!t && a.to === d;
+      const points = sameDay ? t.points : t?.points === 0 ? 0 : dest.filter((x) => x.points > 0).length >= 4 ? 0 : 5;
+      ensure(
+        a.points === undefined || a.points === (sunday(a.to) ? 0 : points),
+        "Scores are automatic. Main tasks earn 5 points and Bonus tasks earn none.",
+      );
+      const next = { id, title: a.title, points, done: t?.done ?? false };
+      if (!sameDay) checkCapacity([...dest, next]);
+      dest.splice(t && a.to === d ? i : dest.length, 0, next);
+      if (a.repeat !== "once") {
+        p.rules.push({ id, title: a.title, points, start: a.to, repeat: a.repeat, workdays: !sunday(a.to) });
+        for (const key of Object.keys(p.days))
+          if (
+            key > a.to &&
+            (sunday(a.to) || !sunday(key)) &&
+            (a.repeat === "daily" || daysBetween(a.to, key) % 7 === 0)
+          )
+            p.days[key].push({ ...next, done: false });
+        validateSeries(p, a.to, a.repeat);
+      }
+    }
+  }
+  return false;
+}

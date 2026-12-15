@@ -1,0 +1,146 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { apply, action, createPlan, snapshot, settle, tasks, Conflict } from "./src/planner";
+import { addDays } from "./src/today";
+const date = "2026-12-14",
+  tomorrow = addDays(date, 1);
+function setup() {
+  const p = createPlan(date);
+  const read = (day = date) => snapshot(p, day, day, 0);
+  const write = (input: object, day = date, now = 0) => apply(p, action.parse(input), day, now, () => day);
+  const check = (i: number, day = date, done = true) =>
+    write({ kind: "check", date: day, id: tasks(p, day)[i].id, done }, day);
+  const complete = (d = date) => tasks(p, d).map((_, i) => check(i, d));
+  return { p, read, write, check, complete };
+}
+test("starter week, repeated completion and undo", () => {
+  const { read, check } = setup();
+  assert.equal(
+    read().week.reduce((s, d) => s + d.target, 0),
+    120,
+  );
+  assert.equal(read().current, 0);
+  check(0);
+  check(0);
+  assert.equal(read().week[0].earned, 5);
+  assert.equal(read().current, 0);
+  check(0, date, false);
+  assert.equal(read().week[0].earned, 0);
+});
+test("one celebration per day, undo, consecutive dates, gap and longest streak", () => {
+  const { read, complete, check } = setup();
+  assert.deepEqual(complete(), [false, false, false, true]);
+  check(3, date, false);
+  assert.equal(read().current, 0);
+  assert.equal(check(3), false);
+  assert.equal(complete(tomorrow).filter(Boolean).length, 1);
+  assert.equal(read(tomorrow).current, 2);
+  const afterGap = addDays(date, 3);
+  assert.equal(read(afterGap).current, 0);
+  complete(afterGap);
+  assert.equal(read(afterGap).current, 1);
+  assert.equal(read(afterGap).longest, 2);
+});
+test("empty day cannot qualify", () => {
+  const { write, read } = setup();
+  for (const t of read().week[0].tasks) write({ kind: "remove", id: t.id, date, series: false });
+  assert.equal(read().week[0].qualified, false);
+  assert.equal(read().week[1].target, 20);
+});
+test("future edits, weekly repeats, copies and past work", () => {
+  const { read, write, complete } = setup();
+  complete();
+  write({ kind: "save", title: "Practice", date: tomorrow, to: tomorrow, points: 0, repeat: "weekly" });
+  assert.equal(read().week[1].target, 20);
+  assert.equal(read(addDays(date, 7)).week[1].target, 20);
+  assert.equal(read().week[0].earned, 20);
+  write({ kind: "copy", date, to: tomorrow, week: false });
+  assert.equal(read().week[1].earned, 0);
+  assert.equal(read().week[1].target, 20);
+  assert.throws(() => write({ kind: "copy", date: tomorrow, to: date, week: false }), Conflict);
+  assert.throws(
+    () => write({ kind: "save", date, to: date, title: "X", points: 5, repeat: "daily" }, tomorrow),
+    Conflict,
+  );
+});
+test("focus excludes pauses, splits at midnight, expires once and never completes work", () => {
+  const { write, p, read } = setup();
+  write({ kind: "start", seconds: 60, id: read().week[0].tasks[0].id, rest: false });
+  assert.throws(() => write({ kind: "start", seconds: 60, rest: false }), Conflict);
+  write({ kind: "pause" }, date, 10000);
+  write({ kind: "resume" }, date, 20000);
+  const local = (ms: number) => (ms < 40000 ? date : tomorrow);
+  assert.equal(settle(p, 80000, local), true);
+  assert.equal(settle(p, 90000, local), false);
+  assert.deepEqual(p.focus, { [date]: 30000, [tomorrow]: 30000 });
+  assert.equal(read(tomorrow).week[0].earned, 0);
+  assert.equal(read(tomorrow).sessions, 1);
+});
+
+test("a Bonus keeps its identity through reordering and never affects points or eligibility", () => {
+  const { write, read, check } = setup();
+  const save = { kind: "save", date, to: date, title: "Stretch", repeat: "once" };
+  assert.throws(() => write({ ...save, points: 5 }), Conflict);
+  write(save);
+  assert.throws(() => write(save), Conflict);
+  write({ kind: "order", date, id: read().week[0].tasks[4].id, delta: -1 });
+  check(3);
+  assert.equal(read().week[0].earned, 0);
+  for (const i of [0, 1, 2, 4]) check(i);
+  assert.equal(read().week[0].earned, 20);
+  check(3, date, false);
+  assert.equal(read().current, 1);
+  check(0, date, false);
+  assert.equal(read().current, 0);
+  assert.equal(read().week[0].earned, 15);
+});
+test("Saturday, rest Sunday, Monday", () => {
+  const { read, complete, write, check } = setup();
+  const sat = addDays(date, 5),
+    sun = addDays(date, 6),
+    mon = addDays(date, 7);
+  complete(sat);
+  assert.equal(read(sun).current, 1);
+  write({ kind: "save", date: sun, to: sun, title: "Walk", repeat: "once" }, sun);
+  assert.equal(check(0, sun), false);
+  assert.equal(read(sun).week[6].earned, 0);
+  assert.equal(read(sun).current, 1);
+  assert.equal(read(mon).current, 1);
+  assert.equal(complete(mon).filter(Boolean).length, 1);
+  assert.equal(read(mon).current, 2);
+});
+test("legacy totals and overflow survive cutover", () => {
+  const { p, read, check } = setup();
+  p.scoringFrom = tomorrow;
+  p.rules[0].points = 9;
+  check(0);
+  p.days[tomorrow] = Array.from({ length: 6 }, (_, i) => ({
+    id: String(i),
+    points: 7,
+    title: "Saved " + i,
+    done: true,
+  }));
+  const before = JSON.stringify(p);
+  assert.equal(read(tomorrow).history[0].earned, 9);
+  assert.deepEqual(
+    read(tomorrow).week[1].tasks.map((t) => t.points),
+    [5, 5, 5, 5, 0, 0],
+  );
+  assert.equal(JSON.stringify(p), before);
+});
+test("reject bad input, future recurring conflicts and excessive copies", () => {
+  const { p, write } = setup();
+  const save = { kind: "save", date, to: date, title: "Stretch", repeat: "daily" };
+  for (const bad of [
+    { ...save, title: " " },
+    { ...save, points: 8 },
+    ...[0, -1, 59, 86401, 60.5].map((seconds) => ({ kind: "start", seconds, rest: false })),
+  ])
+    assert.equal(action.safeParse(bad).success, false);
+  write({ ...save, date: tomorrow, to: tomorrow, repeat: "once" });
+  const before = JSON.stringify(p);
+  assert.throws(() => write(save), Conflict);
+  assert.equal(JSON.stringify(p), before);
+  p.days[date] = [...tasks(p, tomorrow), { id: "extra", title: "Extra", done: false, points: 0 }];
+  assert.throws(() => write({ kind: "copy", date, to: tomorrow, week: false }), Conflict);
+});

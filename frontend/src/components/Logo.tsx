@@ -6,7 +6,7 @@ export default function Logo() {
   return (
     <Link to="/" onClick={() => window.scrollTo({ top: 0 })} className="flex items-center gap-2.5 font-extrabold tracking-tight">
       <LogoMark />
-      <span className="text-lg">Solo Rise</span>
+      <span className="text-lg">SoloRise</span>
     </Link>
   );
 }

@@ -30,6 +30,7 @@ export default function Privacy() {
             <li>Your <b className="text-text">email address</b> — to log in and to send password reset emails.</li>
             <li>Your <b className="text-text">password</b> — only as a secure one-way hash. Nobody can read it, including us.</li>
             <li>Your <b className="text-text">hero profile</b> — name, username, avatar, level and XP.</li>
+            <li>Your planner tasks, schedules, points, streak history and focus time.</li>
             <li>Your <b className="text-text">quests and history</b> — which quests you completed and when, to calculate XP, stats, streaks and badges.</li>
             <li>Your <b className="text-text">timezone</b> — sent by your device so quests reset at your midnight. It isn't stored.</li>
           </ul>

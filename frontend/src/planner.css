@@ -1,0 +1,1561 @@
+:root {
+  --ink: #242634;
+  --dim: #6a7081;
+  --blue: #5357d5;
+  --lilac: #efefff;
+  --edge: #e6e6ea;
+  --green: #19835f;
+  --ring: #ebecef;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button:not(:disabled),
+select {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #8b91ef;
+  outline-offset: 3px;
+}
+.workspace {
+  --side: 234px;
+  min-height: 100dvh;
+  padding-left: var(--side);
+  font-size: 15px;
+}
+.workspace.compact {
+  --side: 76px;
+}
+.rail {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--side);
+  background: white;
+  border-right: 1px solid var(--edge);
+  display: flex;
+  flex-direction: column;
+  padding: 30px 16px 18px;
+  z-index: 20;
+  overflow-y: auto;
+}
+.brand,
+.brand a,
+.navigation > a,
+.identity,
+.line,
+.actions,
+.primary,
+.soft,
+.tool,
+.flame,
+.menuitem,
+.planning button,
+.foot a,
+.task,
+.focusPanel,
+.greeting p,
+.choices {
+  display: flex;
+  align-items: center;
+}
+.brand,
+.line {
+  justify-content: space-between;
+  gap: 10px;
+}
+.brand {
+  margin: 0 0 40px 10px;
+}
+.brand a {
+  font-weight: 750;
+  letter-spacing: -0.9px;
+  font-size: 21px;
+  gap: 9px;
+}
+.brand span,
+.identity b,
+.tick span,
+.week b,
+.week i,
+.grid7 span,
+.grid7 small {
+  display: grid;
+  place-items: center;
+}
+.brand span {
+  background: var(--blue);
+  color: white;
+  border-radius: 10px;
+  width: 32px;
+  height: 32px;
+}
+.brand span svg {
+  stroke-width: 2.6;
+}
+.brand .tool {
+  color: #9497a6;
+  width: 32px;
+}
+.navigation > a,
+.identity {
+  width: 100%;
+  height: 45px;
+  font-size: 14px;
+  border-radius: 10px;
+  color: #565c6a;
+  gap: 13px;
+  padding: 0 14px;
+  font-weight: 500;
+  margin-bottom: 5px;
+  white-space: nowrap;
+}
+.navigation svg,
+.identity svg,
+.menuitem svg,
+.tool svg,
+.greeting svg,
+.planning svg,
+.foot svg,
+.primary svg {
+  height: 19px;
+  width: 19px;
+  stroke-width: 1.8;
+  flex: none;
+}
+.navigation i {
+  border-radius: 50%;
+  background: var(--green);
+  width: 7px;
+  height: 7px;
+}
+.navigation a:hover,
+.identity:hover,
+.tool:hover:not(:disabled),
+.menuitem:hover:not(:disabled) {
+  background: #f5f5f9;
+  color: var(--ink);
+}
+.navigation .active,
+.identity.active {
+  background: var(--lilac);
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.identity {
+  margin: auto 0 0;
+  padding: 14px 8px;
+  height: auto;
+  border-top: 1px solid var(--edge);
+  border-radius: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+.identity b {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #494dc2;
+  background: #e5e6ff;
+  flex: none;
+}
+.identity svg {
+  margin-left: auto;
+}
+.identity span strong {
+  display: block;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.identity small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--dim);
+}
+.identity span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 761px) {
+  .compact :is(.navigation span, .identity span, .brand a) {
+    display: none;
+  }
+  .compact .identity {
+    padding: 10px 0;
+    flex-direction: column;
+    gap: 10px;
+    border-radius: 10px;
+  }
+  .compact .identity svg {
+    margin: 0;
+  }
+  .compact .brand {
+    margin-left: 6px;
+  }
+}
+.content {
+  max-width: 808px;
+  margin: auto;
+  padding: clamp(34px, 6.3vh, 68px) 32px 60px;
+}
+.content > h1,
+.line h1 {
+  font-size: clamp(25px, 2.5vw, 32px);
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.042em;
+  overflow-wrap: anywhere;
+}
+.line h2,
+.sheet h2,
+.content > h2,
+.paper h2 {
+  font-size: 17px;
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: -0.028em;
+  overflow-wrap: anywhere;
+}
+.greeting {
+  margin-bottom: 29px;
+}
+.greeting h1 span {
+  font-size: 0.84em;
+}
+.greeting p,
+.daily p,
+.sub,
+.foot,
+.sheet p,
+.empty,
+.metrics,
+.calendar small {
+  font-size: 14px;
+  color: var(--dim);
+}
+.greeting p {
+  gap: 7px;
+  margin-top: 8px;
+}
+.greeting p svg {
+  width: 16px;
+  height: 16px;
+}
+.flame {
+  border: 1px solid #ffe2c6;
+  background: #fff4e8;
+  color: #b64b0b;
+  gap: 6px;
+  border-radius: 30px;
+  padding: 8px 14px;
+  font-size: 14px;
+  white-space: nowrap;
+  font-weight: 650;
+}
+.flame svg {
+  color: #f57a1e;
+  width: 19px;
+  height: 20px;
+}
+.paper,
+.focusPanel {
+  background: white;
+  border-radius: 18px;
+  border: 1px solid var(--edge);
+  box-shadow:
+    0 2px 4px #292a3e04,
+    0 1px 2px #292a3e03;
+}
+.daily,
+.weekly,
+.report,
+.focusBox {
+  padding: 22px 25px;
+}
+.score {
+  font-size: 16px;
+  color: var(--dim);
+  font-weight: 500;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.score b {
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 19px;
+}
+.score small {
+  font-size: 13px;
+}
+.track {
+  background: #eeeff3;
+  height: 8px;
+  margin-top: 14px;
+  border-radius: 20px;
+  overflow: hidden;
+}
+.track div {
+  background: #6468e3;
+  height: 100%;
+  transition: width 0.4s ease-out;
+  border-radius: 20px;
+}
+.daily p {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.tasks {
+  margin: 30px 0 26px;
+}
+.tasks > .line {
+  margin-bottom: 14px;
+}
+.tasks h2 {
+  font-size: 20px;
+}
+.count {
+  display: inline-block;
+  vertical-align: 2px;
+  margin-left: 5px;
+  min-width: 23px;
+  text-align: center;
+  font-size: 13px;
+  border-radius: 7px;
+  padding: 2px 6px;
+  background: #ebebee;
+  color: #606475;
+}
+.primary,
+.soft,
+.tool,
+.actions,
+.choices button,
+.planning button,
+.foot a {
+  justify-content: center;
+  gap: 7px;
+}
+.primary,
+.soft,
+.choices button {
+  border-radius: 10px;
+  padding: 10px 15px;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 20px;
+}
+.primary {
+  background: var(--blue);
+  color: white;
+  box-shadow: 0 2px 3px #363aa515;
+}
+.primary:hover {
+  background: #4448bb;
+}
+.primary:active,
+.tick:active,
+.tool:active {
+  transform: scale(0.96);
+}
+.primary svg {
+  stroke-width: 2.2;
+  width: 17px;
+  height: 17px;
+}
+.soft,
+.choices button[aria-pressed="true"] {
+  background: var(--lilac);
+  color: var(--blue);
+}
+.rows {
+  padding: 0 20px;
+}
+.task {
+  min-height: 68px;
+  padding: 10px 0;
+  position: relative;
+  gap: 6px;
+}
+.task + .task {
+  border-top: 1px solid #ededf0;
+}
+.tick,
+.tool {
+  width: 39px;
+  height: 40px;
+  flex: none;
+  border-radius: 10px;
+  color: #71788b;
+}
+.tick {
+  margin-left: -6px;
+  display: grid;
+  place-items: center;
+}
+.tick span {
+  height: 22px;
+  width: 22px;
+  border: 2px solid #c0c4ce;
+  border-radius: 50%;
+  transition: 0.2s;
+}
+.tick:hover:enabled span {
+  border-color: var(--green);
+  background: #ecfaf3;
+}
+.done .tick span,
+.done .tick:hover span {
+  background: #22a572;
+  border-color: #22a572;
+  color: white;
+  animation: pop-in 0.24s;
+}
+.tick svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 3;
+}
+.taskname {
+  flex: 1;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.done .taskname {
+  color: #777e88;
+  text-decoration: line-through;
+  text-decoration-color: #a4a9b2;
+}
+.points {
+  position: relative;
+  color: #666a80;
+  background: #f4f5f8;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  margin: 0 14px 0 6px;
+}
+.done .points,
+.hit {
+  background: #e1f6eb;
+  color: var(--green);
+}
+.points em {
+  position: absolute;
+  right: 0;
+  top: 0;
+  z-index: 2;
+  color: var(--green);
+  background: #effaf5;
+  border-radius: 10px;
+  padding: 4px 8px;
+  font-style: normal;
+  animation: xp-float 1.3s both;
+  pointer-events: none;
+}
+.timerButton {
+  background: #f6f6fc;
+  color: var(--blue);
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+}
+.timerButton:disabled,
+.menuitem:disabled {
+  opacity: 0.42;
+}
+.weekly .track {
+  height: 6px;
+}
+.week,
+.grid7 {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  text-align: center;
+}
+.week {
+  margin: 18px -5px 0;
+}
+.week a {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 7px;
+  padding: 9px 0;
+  border-radius: 12px;
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--dim);
+}
+.week a:hover {
+  background: #f7f7fb;
+}
+.week a[aria-current],
+.some {
+  background: #f0f0ff;
+  color: var(--blue);
+  font-weight: 650;
+  --ring: #d6d7ff;
+}
+.week b {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+.week i {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: white;
+  font-size: 12px;
+  font-style: normal;
+}
+.week .complete,
+.week .complete i {
+  color: var(--green);
+}
+.week .partial {
+  color: var(--blue);
+}
+.week .missed {
+  --ring: #e4e4e7;
+  color: #838593;
+}
+.week .missed b {
+  border: 1px dashed #bdbfc9;
+}
+.week strong {
+  font-size: 18px;
+}
+.foot {
+  font-size: 12px;
+  margin-top: 15px;
+  border-top: 1px solid #eeeef1;
+  padding-top: 14px;
+}
+.foot a,
+.planning {
+  color: var(--blue);
+  font-weight: 600;
+}
+.foot svg,
+.planning svg {
+  width: 15px;
+  height: 15px;
+}
+.foot a {
+  white-space: nowrap;
+}
+.planning {
+  font-size: 13px;
+  margin-top: 14px;
+  justify-content: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.planning > * {
+  padding: 7px 0;
+}
+.period {
+  margin: 18px 0;
+}
+.empty {
+  text-align: center;
+  padding: 26px;
+}
+dialog {
+  margin: auto;
+  width: min(420px, calc(100% - 28px));
+  max-height: 90dvh;
+  border-radius: 20px;
+  box-shadow: 0 18px 80px #25274526;
+  color: var(--ink);
+  animation: pop-in 0.2s;
+}
+dialog::backdrop {
+  background: #1e213747;
+  backdrop-filter: blur(3px);
+}
+.sheet {
+  padding: 27px;
+}
+.sheet h2 {
+  padding-right: 34px;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+.dismiss {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+}
+.stack {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stack label {
+  font-size: 14px;
+  font-weight: 550;
+  display: grid;
+  gap: 6px;
+}
+.stack input,
+.stack select,
+.choices button {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #dedfe6;
+  border-radius: 10px;
+  background: white;
+  padding: 11px;
+  font-weight: 400;
+  font-size: 16px;
+}
+.menuitem {
+  gap: 12px;
+  min-height: 45px;
+  text-align: left;
+  padding: 10px;
+  width: 100%;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.danger,
+[role="alert"] {
+  color: #b93242;
+}
+[role="alert"] {
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+[role="alert"] button {
+  text-decoration: underline;
+}
+.win {
+  text-align: center;
+  padding: 15px;
+}
+.win h2 {
+  padding: 0;
+  color: #c55312;
+  font-size: 32px;
+  animation: level-pop 0.55s;
+}
+.win button {
+  width: 100%;
+  margin-top: 20px;
+}
+.burst {
+  position: relative;
+  margin: 30px auto;
+  width: 56px;
+  animation: level-pop 0.65s;
+}
+.burst i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  background: #ffc65f;
+  width: 4px;
+  height: 8px;
+  border-radius: 3px;
+  animation: spark 0.9s both;
+}
+.burst i:nth-child(even) {
+  background: #9996fa;
+}
+@keyframes spark {
+  from {
+    scale: 0.2;
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    scale: 1.3;
+    opacity: 0;
+  }
+}
+.calendar {
+  margin-top: 16px;
+}
+.grid7 {
+  margin-top: 10px;
+}
+.grid7 span {
+  min-height: 32px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.grid7 [aria-current] {
+  outline: 1px solid var(--blue);
+}
+.recent {
+  margin-top: 15px;
+  border-block: 1px solid var(--edge);
+  padding: 10px 0;
+}
+.sub {
+  margin: 6px 0 18px;
+}
+.sheet .sub:last-child {
+  margin: 16px 0 0;
+  font-size: 13px;
+}
+.focusPanel {
+  gap: 15px;
+  margin-bottom: 22px;
+  padding: 12px 16px;
+}
+.focusPanel strong {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.focusPanel b {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue);
+}
+.focusPanel.expanded {
+  flex-direction: column;
+  border: none;
+  box-shadow: none;
+  text-align: center;
+  padding: 10px;
+}
+.expanded b {
+  font-size: clamp(40px, 9vw, 76px);
+  letter-spacing: -0.05em;
+}
+.focusBox {
+  max-width: 500px;
+  margin: 30px auto;
+}
+.choices {
+  gap: 6px;
+}
+.choices button {
+  padding: 10px 3px;
+  font-size: 14px;
+}
+.actions {
+  flex-wrap: wrap;
+}
+.notice {
+  position: fixed;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 18px;
+  border-radius: 20px;
+  background: var(--ink);
+  color: white;
+}
+.report,
+.metrics {
+  margin: 20px 0;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 12px;
+  font-size: 12px;
+}
+.metrics b {
+  display: block;
+  font-size: 20px;
+  color: var(--ink);
+}
+.bars {
+  display: flex;
+  height: 145px;
+  margin-top: 23px;
+  gap: 8px;
+}
+.bars > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  color: var(--dim);
+}
+.bars > div > div {
+  background: #f1f2f8;
+  width: min(34px, 80%);
+  display: flex;
+  align-items: flex-end;
+  border-radius: 6px;
+}
+.bars i {
+  background: #7477e6;
+  width: 100%;
+  border-radius: 6px;
+}
+.month {
+  margin: 16px 0;
+}
+.month h2 {
+  font-size: 14px;
+}
+.month .track {
+  margin-top: 6px;
+}
+@media (max-width: 940px) {
+  .workspace {
+    --side: 202px;
+  }
+  .rail {
+    padding-inline: 10px;
+  }
+  .content {
+    padding-inline: 22px;
+  }
+  .focusPanel {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 760px) {
+  .workspace {
+    padding: 0;
+  }
+  .rail {
+    inset: auto 0 0;
+    width: auto;
+    border-right: none;
+    border-top: 1px solid var(--edge);
+    padding: 5px 3px calc(5px + var(--safe-bottom));
+    overflow: visible;
+  }
+  .rail {
+    flex-direction: row;
+    align-items: center;
+  }
+  .brand,
+  .identity b,
+  .identity span strong {
+    display: none;
+  }
+  .navigation {
+    display: flex;
+    flex: 4;
+    min-width: 0;
+  }
+  .identity {
+    border: 0;
+    border-radius: 10px;
+    font-weight: 500;
+    color: #565c6a;
+    min-width: 0;
+  }
+  .identity svg {
+    order: -1;
+    margin: 0;
+    width: 19px;
+  }
+  .identity small {
+    font-size: inherit;
+    color: inherit;
+  }
+  .navigation > a,
+  .identity {
+    margin: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    height: 57px;
+    justify-content: center;
+    font-size: 11px;
+    padding: 0;
+    position: relative;
+  }
+  .navigation a:nth-child(2) span {
+    font-size: 0;
+  }
+  .navigation a:nth-child(2) span:after {
+    content: "Planner";
+    font-size: 11px;
+  }
+  .navigation i {
+    position: absolute;
+    top: 6px;
+    right: 22%;
+  }
+  .content {
+    padding: calc(28px + var(--safe-top)) 18px calc(100px + var(--safe-bottom));
+  }
+  .greeting {
+    margin-bottom: 22px;
+  }
+  .tasks {
+    margin: 24px 0;
+  }
+  .daily,
+  .weekly,
+  .report,
+  .focusBox {
+    padding: 18px;
+  }
+  .rows {
+    padding: 0 12px;
+  }
+  .task {
+    gap: 3px;
+  }
+  .taskname {
+    font-size: 14px;
+  }
+  .points {
+    margin: 0 4px;
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+  .task .tool {
+    width: 36px;
+    height: 40px;
+  }
+  .task .timerButton {
+    background: none;
+  }
+  .task .tool:last-child {
+    margin-right: -7px;
+  }
+  .tick {
+    width: 38px;
+    height: 44px;
+  }
+  .week {
+    gap: 2px;
+  }
+  .week a {
+    font-size: 12px;
+  }
+  .week small {
+    font-size: 10px;
+  }
+  .flame {
+    padding: 7px 10px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  .greeting h1 {
+    font-size: 23px;
+  }
+  .greeting p {
+    font-size: 13px;
+  }
+  .tasks h2 {
+    font-size: 18px;
+  }
+  .line h2 {
+    font-size: 16px;
+  }
+  .score {
+    font-size: 14px;
+  }
+  .score b {
+    font-size: 17px;
+  }
+  .primary {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .focusPanel .actions {
+    width: 100%;
+  }
+  .focusPanel {
+    gap: 8px;
+  }
+  .foot {
+    font-size: 11px;
+  }
+  .planning {
+    gap: 12px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 480px) {
+  dialog {
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 20px 20px 0 0;
+  }
+  .sheet {
+    padding: 24px 21px calc(24px + var(--safe-bottom));
+  }
+  .greeting {
+    align-items: flex-start;
+  }
+  .focusPanel .soft {
+    font-size: 12px;
+  }
+  .foot {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .points em,
+  .burst i {
+    display: none;
+  }
+}
+
+.week .unplanned {
+  color: #9699a6;
+}
+.week .complete i {
+  background: #e1f6eb;
+}
+.week .complete b {
+  --ring: #e1f6eb;
+}
+.taskname {
+  min-width: 0;
+}
+.workspace button,
+.workspace a {
+  transition:
+    background-color 0.16s,
+    color 0.16s,
+    transform 0.16s;
+}
+.focusPanel strong {
+  min-width: 0;
+}
+.sheet .actions {
+  margin-top: 12px;
+}
+.menuitem {
+  white-space: normal;
+}
+.stack input {
+  max-width: 100%;
+  min-width: 0;
+}
+.sheet label {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 380px) {
+  .content {
+    padding-inline: 13px;
+  }
+  .planning {
+    gap: 7px;
+    font-size: 11px;
+  }
+  .sheet {
+    padding-inline: 17px;
+  }
+  .daily,
+  .weekly,
+  .report {
+    padding: 15px;
+  }
+  .week small {
+    font-size: 9px;
+  }
+  .greeting h1 {
+    font-size: 21px;
+  }
+}
+
+/* Today and shared planner controls */
+.workspace {
+  background: #faf9f6;
+  --sage: #34684f;
+  --tint: #edf5ec;
+}
+.greeting {
+  margin-bottom: 24px;
+}
+.greeting > div:first-child {
+  min-width: 0;
+}
+.streakWrap {
+  position: relative;
+  flex: none;
+}
+.flame {
+  min-height: 46px;
+  padding: 9px 16px;
+  font-size: 15px;
+  gap: 8px;
+  box-shadow: 0 1px 2px #91511009;
+}
+.flame svg {
+  height: 23px;
+  width: 23px;
+}
+.flame[aria-expanded="true"],
+.flame:hover {
+  background: #ffebd5;
+}
+.streakDetails {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: min(360px, calc(100vw - 36px));
+  max-height: 70dvh;
+  overflow: auto;
+  z-index: 15;
+  padding: 20px;
+  box-shadow: 0 12px 42px #262b361a;
+}
+.streakDetails .sub:last-child {
+  margin-bottom: 0;
+}
+.daily {
+  padding: 0 1px;
+  margin-bottom: 19px;
+}
+.daily .line h2,
+.weekly .line h2,
+.tasks .line h2 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.daily .score {
+  font-size: 17px;
+}
+.daily .score b {
+  font-size: 23px;
+}
+.daily .track {
+  height: 9px;
+  margin-top: 9px;
+}
+.daily .track div,
+.weekly .track div {
+  background: #57936f;
+}
+.daily .track {
+  position: relative;
+  background: #e6e8e5;
+}
+.daily .track:after {
+  content: "";
+  position: absolute;
+  inset: 0 25%;
+  border-inline: 3px solid #faf9f6;
+}
+.daily .track:before {
+  content: "";
+  position: absolute;
+  inset: 0 50%;
+  border-left: 3px solid #faf9f6;
+}
+.daily p {
+  font-size: 14px;
+  margin-top: 8px;
+}
+.planNote {
+  padding: 10px 13px;
+  margin: 8px 0;
+  background: #f0efe9;
+  font-size: 13px;
+  border-radius: 10px;
+  color: #52564e;
+}
+.planNote button {
+  text-decoration: underline;
+}
+.focusPanel,
+.focusPanel.expanded {
+  border: 1px solid #d4e4d6;
+  background: var(--tint);
+  color: #203f31;
+  padding: 14px 18px;
+  gap: 14px;
+  box-shadow: none;
+}
+.bloom {
+  width: 66px;
+  height: 66px;
+  flex: none;
+}
+.expanded .bloom {
+  width: 124px;
+  height: 124px;
+}
+.focusName {
+  flex: 1;
+  min-width: 90px;
+}
+.focusName small,
+.focusName strong {
+  display: block;
+}
+.focusName small {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: #476f56;
+  margin-bottom: 3px;
+}
+.focusName strong {
+  font-size: 16px;
+  letter-spacing: -0.018em;
+  font-weight: 620;
+}
+.focusPanel b {
+  color: #254936;
+  font-size: 25px;
+  letter-spacing: -0.035em;
+}
+.focusPanel.expanded b {
+  font-size: clamp(38px, 9vw, 68px);
+}
+.focusPanel .actions {
+  gap: 5px;
+}
+.growButton,
+.stopButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+.growButton {
+  background: var(--sage);
+  color: #fff;
+}
+.growButton:hover {
+  background: #24543e;
+}
+.stopButton:hover {
+  background: #dcebdd;
+}
+.growButton svg,
+.stopButton svg {
+  width: 16px;
+  height: 16px;
+}
+.stopButton svg {
+  width: 14px;
+}
+.focusPanel .primary {
+  background: white;
+  color: var(--sage);
+  border: 1px solid #cbded2;
+  box-shadow: none;
+}
+.focusPanel .tool {
+  color: var(--sage);
+}
+.timerButton {
+  color: var(--sage);
+  background: var(--tint);
+  width: 40px;
+  height: 40px;
+}
+.timerButton:hover:enabled {
+  background: #dcecdf;
+  color: #1e503a;
+}
+.tasks {
+  margin: 24px 0;
+}
+.tasks .count {
+  display: none;
+}
+.task {
+  min-height: 64px;
+}
+.taskname {
+  font-size: 15.5px;
+}
+.done .points {
+  background: var(--tint);
+  color: var(--sage);
+}
+.done .tick span,
+.done .tick:hover span {
+  background: #488765;
+  border-color: #488765;
+}
+.done .tick svg path {
+  stroke-dasharray: 24;
+  animation: draw-check 0.23s ease-out;
+}
+@keyframes draw-check {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.week .rest small {
+  display: grid;
+  place-items: center;
+  min-height: 30px;
+  font-size: 12px;
+  color: var(--sage);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.week a {
+  padding: 6px 0;
+}
+.weekly {
+  padding: 19px 22px;
+}
+.weekly .track {
+  margin-top: 10px;
+}
+.weekly .week {
+  margin-top: 14px;
+}
+@media (max-width: 1020px) {
+  .focusPanel:not(.ready, .expanded) {
+    flex-wrap: wrap;
+  }
+  .focusPanel:not(.ready, .expanded) .actions {
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  .greeting {
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 19px;
+  }
+  .flame {
+    font-size: 13px;
+    padding: 8px 10px;
+    gap: 4px;
+    min-height: 44px;
+  }
+  .flame svg {
+    width: 18px;
+    height: 20px;
+  }
+  .greeting h1 {
+    font-size: 22px;
+    text-wrap: balance;
+  }
+  .daily .line h2,
+  .weekly .line h2,
+  .tasks .line h2 {
+    font-size: 16px;
+  }
+  .daily p {
+    font-size: 13px;
+  }
+  .daily {
+    margin-bottom: 15px;
+  }
+  .focusPanel {
+    gap: 10px;
+    padding: 12px;
+  }
+  .bloom {
+    width: 53px;
+    height: 53px;
+  }
+  .focusName strong {
+    font-size: 14px;
+  }
+  .focusName {
+    min-width: 0;
+  }
+  .focusName small {
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .focusPanel .actions {
+    gap: 4px;
+  }
+  .focusPanel b {
+    font-size: 22px;
+  }
+  .growButton,
+  .stopButton,
+  .focusPanel .primary {
+    font-size: 13px;
+    padding: 9px 10px;
+  }
+  .taskname {
+    font-size: 14px;
+  }
+  .task .timerButton {
+    background: var(--tint);
+    width: 38px;
+    height: 38px;
+  }
+  .task .tool:last-child {
+    height: 44px;
+  }
+  .week .rest small {
+    font-size: 11px;
+  }
+  .weekly {
+    padding: 15px;
+  }
+  .tasks {
+    margin: 19px 0;
+  }
+  .tasks > .line {
+    margin-bottom: 11px;
+  }
+}
+@media (max-width: 415px) {
+  .greeting h1 {
+    font-size: 20px;
+  }
+  .ready .growButton svg,
+  .focusPanel .actions .stopButton svg {
+    display: none;
+  }
+  .focusPanel .actions .tool {
+    width: 30px;
+  }
+  .focusPanel .actions button {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .ready .growButton {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+
+.daily > h2 {
+  font-size: 18px;
+  font-weight: 650;
+  color: var(--sage);
+}
+.greeting h1 .profileName {
+  font-size: inherit;
+}
+@media (max-width: 350px) {
+  .greeting h1 .profileName {
+    display: block;
+  }
+  .greeting h1 {
+    text-wrap: wrap;
+    font-size: 19px;
+  }
+  .greeting p {
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace button,
+  .workspace a,
+  .done .tick span,
+  .done .tick svg path,
+  .track div {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.todayPreview {
+  --sage: #34684f;
+  --tint: #edf5ec;
+  width: 100%;
+  min-width: 0;
+  max-width: 535px;
+  margin: auto;
+  padding: 22px 24px 12px;
+  box-shadow:
+    0 10px 38px #30364609,
+    0 2px 4px #30364604;
+}
+.previewCaption {
+  color: var(--dim);
+  font-size: 12px;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 13px;
+  margin-bottom: 15px;
+}
+.previewCaption strong {
+  color: var(--blue);
+  font-size: 14px;
+}
+.todayPreview .focusPanel {
+  margin-bottom: 18px;
+  padding: 11px;
+  gap: 9px;
+  flex-wrap: nowrap;
+}
+.todayPreview .focusName strong {
+  font-size: 14px;
+}
+.todayPreview .focusName small {
+  font-variant-numeric: tabular-nums;
+}
+.todayPreview .bloom {
+  height: 50px;
+  width: 50px;
+}
+.todayPreview h3 {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.todayPreview .task {
+  width: 100%;
+  text-align: left;
+  min-height: 49px;
+  padding: 3px 0;
+}
+.todayPreview .task:hover .tick span {
+  border-color: var(--sage);
+}
+.todayPreview .taskname {
+  font-size: 14px;
+}
+.todayPreview .points {
+  margin-right: 0;
+}
+@media (max-width: 500px) {
+  .todayPreview {
+    padding: 16px 14px 8px;
+  }
+  .todayPreview .focusPanel {
+    display: grid;
+    grid-template-columns: 42px 1fr auto;
+  }
+  .todayPreview .bloom {
+    width: 42px;
+    height: 42px;
+  }
+  .todayPreview .focusName {
+    grid-column: 2/-1;
+  }
+  .todayPreview .growButton {
+    grid-column: 1/3;
+  }
+  .todayPreview .growButton:last-child {
+    grid-column: 1/-1;
+  }
+  .previewCaption {
+    font-size: 11px;
+  }
+  .previewCaption strong {
+    font-size: 13px;
+  }
+}

@@ -76,22 +76,25 @@ export function clearAuthCookie(res: Response) {
 
 // Put this before any route that needs a logged-in user.
 // Accepts the token from the cookie (website) OR an "Authorization: Bearer <token>" header (Android app).
-export function requireAuth(req: Request, res: Response, next: NextFunction) {
+export function sessionUserId(req: Request): string | null {
   const header = req.headers.authorization;
   const bearer = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
-  const token: string | undefined = req.cookies?.[COOKIE_NAME] ?? bearer;
+  const token = req.cookies?.[COOKIE_NAME] ?? bearer;
+  if (!token) return null;
+  try {
+    const payload = jwt.verify(token, JWT_SECRET!);
+    return typeof payload === "object" && typeof payload.sub === "string" ? payload.sub : null;
+  } catch {
+    return null;
+  }
+}
 
-  if (!token) {
+export function requireAuth(req: Request, res: Response, next: NextFunction) {
+  const id = sessionUserId(req);
+  if (!id) {
     res.status(401).json({ error: "Not logged in" });
     return;
   }
-
-  try {
-    const payload = jwt.verify(token, JWT_SECRET!) as { sub: string };
-    req.userId = payload.sub;
-    next();
-  } catch {
-    // Token expired or was tampered with
-    res.status(401).json({ error: "Session expired. Please log in again." });
-  }
+  req.userId = id;
+  next();
 }

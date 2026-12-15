@@ -14,6 +14,7 @@ import {
   clearAuthCookie,
   hashPassword,
   requireAuth,
+  sessionUserId,
   setAuthCookie,
   signToken,
   verifyPassword,
@@ -101,6 +102,14 @@ router.post("/login", async (req, res) => {
 router.post("/logout", (_req, res) => {
   clearAuthCookie(res);
   res.json({ ok: true });
+});
+
+// The public homepage also checks session state. A visitor without a session is expected.
+router.get("/session", async (req, res) => {
+  res.set("Cache-Control", "private, no-store");
+  const id = sessionUserId(req);
+  const user = id ? await prisma.user.findUnique({ where: { id }, select: publicUserSelect }) : null;
+  res.json({ user });
 });
 
 /* ---------- GET /me ---------- */

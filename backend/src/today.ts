@@ -4,11 +4,11 @@ import type { Request } from "express";
 // Today's date in the user's timezone.
 // The browser sends its timezone in the "X-Timezone" header (see frontend/src/lib/api.ts).
 // This is how quests "reset at midnight" for each user without any timer.
-export function todayFor(req: Request) {
+export function todayFor(req: Request, instant = new Date()) {
   const tz = String(req.headers["x-timezone"] ?? "UTC").slice(0, 64);
   const format = (timeZone: string) =>
     // "en-CA" formats dates as YYYY-MM-DD
-    new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(instant);
   try {
     return format(tz);
   } catch {

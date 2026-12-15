@@ -1,41 +1,62 @@
-// Landing page — the first page visitors see.
-// Read it top to bottom: each section is a small component, and <Landing />
-// at the very bottom puts them together in order.
-//
-//   Navbar → Hero (playable demo) → Features → RankLadder → HowItWorks → FAQ → Footer
+import { Navigate } from "react-router-dom";
 import Button from "../components/Button";
 import Card from "../components/Card";
-import DemoHero from "../components/DemoHero";
+import TodayPreview from "../components/TodayPreview";
 import Icon from "../components/Icon";
 import Logo from "../components/Logo";
 import { useAuth } from "../context/AuthContext";
-import { getRank } from "../lib/game";
 
 /* =====================================================================
    DATA — the text content lives here so it's easy to edit
    ===================================================================== */
 
 const features = [
-  { icon: "sword", title: "Daily Quests", text: "Turn habits into quests. Workout, read, study — each one is a mission." },
-  { icon: "bolt", title: "XP & Levels", text: "Every quest gives XP. Hit 100 XP and you level up. Watch your hero grow." },
-  { icon: "chart", title: "5 Core Stats", text: "Strength, Intelligence, Discipline, Creativity and Consistency rise with you." },
-  { icon: "flame", title: "Streaks", text: "Show up every day and keep your streak alive. Miss a day and it resets." },
-  { icon: "trophy", title: "Achievements", text: "Unlock badges like First Quest, 7 Day Streak and Level 10." },
-  { icon: "trend", title: "Progress", text: "See your weekly XP and history. Real proof that you're getting better." },
+  { icon: "home", title: "Today", text: "See the tasks you planned, how much each is worth and what remains." },
+  { icon: "timer", title: "Focus", text: "Start a timer next to a task. Take a break and resume when you’re ready." },
+  { icon: "trend", title: "Progress", text: "Review your weekly points, monthly activity and time spent focusing." },
 ];
 
 const steps = [
-  { title: "Create your hero", text: "Pick a name, a username and an avatar. This is you, leveled up." },
-  { title: "Complete daily quests", text: "Add the habits you want to build. Tick them off to earn XP." },
-  { title: "Level up in real life", text: "Gain levels, grow your stats, unlock achievements. Rise every day." },
+  {
+    title: "Plan your week",
+    text: "Start with four study tasks. Schedule repeats or copy a day. Each main task is worth 5 points.",
+  },
+  { title: "Choose one task", text: "Pick a duration and focus. Mark the task done when you’ve finished the work." },
+  {
+    title: "Build a streak",
+    text: "Finish your four main tasks to earn the day. Bonus tasks are optional and Sundays are for rest.",
+  },
 ];
 
 const faqs = [
-  { q: "Is Solo Rise free?", a: "Yes. Solo Rise is free to use." },
-  { q: "What is a quest?", a: "A quest is any habit or task you want to do daily — like a 20 minute workout or reading 10 pages. Each quest is linked to a stat and gives XP." },
-  { q: "How does leveling up work?", a: "Every 100 XP you earn raises your level by one. Higher levels unlock new rank titles." },
-  { q: "Does it work on my phone?", a: "Yes. It works in any browser, and you can install it like an app. There is an Android app too." },
-  { q: "What happens if I miss a day?", a: "Your quests reset every day and your streak goes back to zero. Your XP and level stay — so just rise again." },
+  {
+    q: "Can I replace the starter tasks with my own?",
+    a: "Yes. Open Today, tap the three dots beside a task, and choose Edit or reschedule. You can change just that day or set the task to repeat.",
+  },
+  {
+    q: "How do I earn 20 points a day?",
+    a: "Each of your four main tasks earns 5 points when you check it off. Finish all four for 20 points. From Monday through Saturday, that adds up to a weekly target of 120.",
+  },
+  {
+    q: "Do I need to finish the Bonus task?",
+    a: "No. The fifth slot is for something extra if you have time. Leaving it unchecked won’t affect your points or streak.",
+  },
+  {
+    q: "What if the Focus timer ends before I’m done?",
+    a: "Choose Continue studying to start another session. The flower opens as you focus, but you decide when the work is finished. Tap Mark done when you’re ready.",
+  },
+  {
+    q: "Can I undo a task I checked by mistake?",
+    a: "Yes. Tap the green checkmark again in Today. SoloRise updates your points and streak, and you can check the task off again when you finish.",
+  },
+  {
+    q: "Will taking Sunday off break my streak?",
+    a: "No. Sunday is a rest day. If you finish all four main tasks on Saturday and again on Monday, those days count as consecutive. Missing a main task Monday through Saturday ends the streak.",
+  },
+  {
+    q: "Where can I see how my week is going?",
+    a: "Today shows your weekly points at a glance. Open Progress to see which days you finished your plan, how much time you spent focusing, and how your monthly totals compare.",
+  },
 ];
 
 /* =====================================================================
@@ -67,18 +88,30 @@ function Navbar() {
 
         {/* Section links: hidden on phones (hidden), shown from tablet size up (md:flex) */}
         <div className="hidden items-center gap-8 text-sm text-muted md:flex">
-          <a href="#features" className="transition-colors hover:text-text">Features</a>
-          <a href="#how" className="transition-colors hover:text-text">How it works</a>
-          <a href="#faq" className="transition-colors hover:text-text">FAQ</a>
+          <a href="#features" className="transition-colors hover:text-text">
+            Features
+          </a>
+          <a href="#how" className="transition-colors hover:text-text">
+            How it works
+          </a>
+          <a href="#faq" className="transition-colors hover:text-text">
+            FAQ
+          </a>
         </div>
 
         <div className="flex items-center gap-2">
           {user ? (
-            <Button to="/dashboard" size="sm">Open app</Button>
+            <Button to="/dashboard" size="sm">
+              Open app
+            </Button>
           ) : (
             <>
-              <Button to="/login" variant="ghost" size="sm">Log in</Button>
-              <Button to="/signup" size="sm">Sign up</Button>
+              <Button to="/login" variant="ghost" size="sm">
+                Log in
+              </Button>
+              <Button to="/signup" size="sm">
+                Sign up
+              </Button>
             </>
           )}
         </div>
@@ -87,89 +120,32 @@ function Navbar() {
   );
 }
 
-// 2. HERO — headline on the left, the PLAYABLE demo hero on the right (no login needed)
 function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden">
-      {/* Two blurred glowing circles behind the content for depth */}
-      <div className="pointer-events-none absolute -top-32 left-1/2 h-96 w-96 -translate-x-[90%] rounded-full bg-primary/25 blur-3xl" />
-      <div className="pointer-events-none absolute top-20 left-1/2 h-96 w-96 translate-x-[10%] rounded-full bg-accent/20 blur-3xl" />
-
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:px-6 md:py-20 lg:grid-cols-2">
-        {/* Left: text */}
-        <div className="animate-fade-up text-center lg:text-left">
-          <span className="inline-block rounded-full border border-border bg-surface px-4 py-1.5 text-xs font-medium text-muted">
-            ⚔️ Your life is the game
-          </span>
-          <h1 className="mt-6 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-            <span className="text-gradient">Rise</span> every day.
-          </h1>
-          <p className="mx-auto mt-6 max-w-lg text-lg text-muted lg:mx-0">
-            Solo Rise turns your habits into daily quests. Earn XP, level up and grow your real-life stats — one day at a time.
-          </p>
-          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
-            <Button to="/signup" size="lg">Start your journey</Button>
-            <Button href="#how" variant="secondary" size="lg">See how it works</Button>
-          </div>
-          {/* Small honest facts that remove doubts */}
-          <ul className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-muted lg:justify-start">
-            <li>✓ Free</li>
-            <li>✓ No ads</li>
-            <li>✓ Phone + computer</li>
-            <li className="hidden sm:list-item">✓ Delete your data anytime</li>
-          </ul>
-        </div>
-
-        {/* Right: playable demo — tick quests and watch your hero level up */}
-        <div className="flex animate-fade-up justify-center lg:justify-end" style={{ animationDelay: "150ms" }}>
-          <DemoHero />
-        </div>
+    <section
+      id="top"
+      className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-9 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 lg:py-16"
+    >
+      <div className="text-center lg:text-left">
+        <h1 className="text-balance text-4xl leading-[1.1] font-bold tracking-tight sm:text-5xl lg:text-6xl">
+          Plan today’s tasks. <span className="text-primary">Focus on one.</span>
+        </h1>
+        <p className="mx-auto my-5 max-w-md text-base leading-relaxed text-muted lg:mx-0 lg:text-lg">
+          Start a focus session for your next task. Check it off when you finish and see your progress for the day.
+        </p>
+        <Button to="/signup" size="lg">
+          Plan my day
+        </Button>
       </div>
+      <TodayPreview />
     </section>
   );
 }
 
-// RANK LADDER — shows what you're working toward (Novice → Legend), in each rank's color
-function RankLadder() {
-  const ladder = [1, 5, 10, 20, 35, 50].map((lvl) => ({ level: lvl, ...getRank(lvl) }));
-  return (
-    <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <SectionTitle
-        label="Ranks"
-        title="Climb from Novice to Legend"
-        subtitle="Every level brings you closer to the next rank — and your Player Card's glow changes color with it."
-      />
-      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        {ladder.map((r, i) => (
-          <li
-            key={r.title}
-            className="animate-fade-up rounded-2xl border bg-surface/70 p-4 text-center transition-transform hover:-translate-y-1"
-            style={{ borderColor: `${r.color}55`, boxShadow: `0 0 24px ${r.color}1f`, animationDelay: `${i * 70}ms` }}
-          >
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted">Level {r.level}+</p>
-            <p className="mt-2 font-extrabold" style={{ color: r.color }}>
-              {r.title}
-            </p>
-            {/* Little bar that gets longer up the ladder */}
-            <div className="mx-auto mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-2">
-              <div className="h-full rounded-full" style={{ width: `${((i + 1) / 6) * 100}%`, backgroundColor: r.color }} />
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
-// 3. FEATURES — 6 cards in a grid (1 column on phone, 2 on tablet, 3 on desktop)
 function Features() {
   return (
     <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
-      <SectionTitle
-        label="Features"
-        title="Everything you need to level up"
-        subtitle="Simple tools that make building habits feel like playing a game."
-      />
+      <SectionTitle label="Features" title="Your daily planner" />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {features.map((f, i) => (
           // animationDelay makes the cards appear one after another
@@ -190,7 +166,7 @@ function Features() {
 function HowItWorks() {
   return (
     <section id="how" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
-      <SectionTitle label="How it works" title="Three steps to start rising" />
+      <SectionTitle label="How it works" title="From a plan to a streak" />
       <div className="grid gap-5 md:grid-cols-3">
         {steps.map((s, i) => (
           <Card key={s.title} className="relative">
@@ -210,7 +186,7 @@ function HowItWorks() {
 function FAQ() {
   return (
     <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-20 sm:px-6">
-      <SectionTitle label="FAQ" title="Questions? Answers." />
+      <SectionTitle label="FAQ" title="Using SoloRise day to day" />
       <div className="space-y-3">
         {faqs.map((f) => (
           <details
@@ -221,7 +197,7 @@ function FAQ() {
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold [&::-webkit-details-marker]:hidden">
               {f.q}
               {/* + turns into × when open (rotates 45°) */}
-              <span className="text-xl text-primary transition-transform duration-200 group-open:rotate-45">+</span>
+              <span aria-hidden="true" className="text-xl text-primary transition-transform duration-200 group-open:rotate-45">+</span>
             </summary>
             <p className="mt-3 text-sm leading-relaxed text-muted">{f.a}</p>
           </details>
@@ -239,12 +215,14 @@ function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <Card className="relative overflow-hidden px-6 py-12 text-center sm:px-12">
           <div className="pointer-events-none absolute inset-0 bg-glow opacity-10" />
-          <h2 className="relative text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Your level 1 starts <span className="text-gradient">today</span>.
-          </h2>
-          <p className="relative mx-auto mt-4 max-w-md text-muted">Create your hero and complete your first quest in under a minute.</p>
+          <h2 className="relative text-3xl font-extrabold tracking-tight sm:text-4xl">Ready to plan your day?</h2>
+          <p className="relative mx-auto mt-4 max-w-md text-muted">
+            Start with a four-task study plan and adjust it to fit your day.
+          </p>
           <div className="relative mt-8">
-            <Button to="/signup" size="lg">Create your hero</Button>
+            <Button to="/signup" size="lg">
+              Plan my day
+            </Button>
           </div>
         </Card>
       </div>
@@ -253,10 +231,18 @@ function Footer() {
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 px-4 pb-10 sm:flex-row sm:px-6">
         <Logo />
         <div className="flex gap-6 text-sm text-muted">
-          <a href="#features" className="hover:text-text">Features</a>
-          <a href="#how" className="hover:text-text">How it works</a>
-          <a href="#faq" className="hover:text-text">FAQ</a>
-          <a href="/privacy" className="hover:text-text">Privacy</a>
+          <a href="#features" className="hover:text-text">
+            Features
+          </a>
+          <a href="#how" className="hover:text-text">
+            How it works
+          </a>
+          <a href="#faq" className="hover:text-text">
+            FAQ
+          </a>
+          <a href="/privacy" className="hover:text-text">
+            Privacy
+          </a>
         </div>
         <p className="text-sm text-muted">© {new Date().getFullYear()} Solo Rise. Rise every day.</p>
       </div>
@@ -269,14 +255,17 @@ function Footer() {
    ===================================================================== */
 
 export default function Landing() {
+  const { user, loading } = useAuth();
+  if (loading) return null;
+  if (user) return <Navigate to="/dashboard" replace />;
   return (
     <div className="min-h-screen">
       <Navbar />
       <main>
         <Hero />
         <Features />
-        <RankLadder />
         <HowItWorks />
+
         <FAQ />
       </main>
       <Footer />

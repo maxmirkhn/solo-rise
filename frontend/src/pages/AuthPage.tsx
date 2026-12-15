@@ -17,7 +17,7 @@ type Mode = "login" | "signup";
 const copy = {
   login: {
     title: "Welcome back",
-    subtitle: "Log in to continue your journey.",
+    subtitle: "Log in to see your plan for today.",
     button: "Log in",
     busy: "Logging in…",
     switchText: "New to Solo Rise?",
@@ -25,10 +25,10 @@ const copy = {
     switchTo: "/signup",
   },
   signup: {
-    title: "Create your hero",
-    subtitle: "Your level 1 starts today.",
+    title: "Create your account",
+    subtitle: "Start with a ready-to-use study plan.",
     button: "Create account",
-    busy: "Creating your hero…",
+    busy: "Creating account…",
     switchText: "Already have an account?",
     switchLink: "Log in",
     switchTo: "/login",
@@ -86,7 +86,9 @@ export default function AuthPage({ mode }: { mode: Mode }) {
         {/* Server error box */}
         {serverError && (
           <div role="alert" className="mt-6 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
-            {serverError}
+            {serverError === "Email already in use" ? (
+              <>This email already has an account. <Link className="font-semibold underline" to="/login">Log in</Link> or <Link className="font-semibold underline" to="/forgot-password">reset your password</Link>.</>
+            ) : serverError}
           </div>
         )}
 
