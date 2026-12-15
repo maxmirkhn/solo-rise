@@ -103,7 +103,7 @@ export type ProgressData = {
 
 // The user's timezone, e.g. "Asia/Kolkata". The server uses it to know when "today" starts,
 // so quests reset at YOUR midnight.
-const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+const timezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
 
 // Where the API lives.
 //   Website: "" → calls go to /api on the same site (Vite proxy locally, Vercel rewrite online)
@@ -131,7 +131,7 @@ export async function api<T = unknown>(path: string, { method = "GET", body }: O
       method,
       credentials: "include", // send/receive the login cookie (website)
       headers: {
-        "X-Timezone": timezone,
+        "X-Timezone": timezone(),
         ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}), // Android app
         ...(body ? { "Content-Type": "application/json" } : {}),
       },

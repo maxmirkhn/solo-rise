@@ -1,5 +1,4 @@
-// Account page (/account): who you are, privacy link, log out, and DELETE ACCOUNT.
-// Opened by tapping your avatar (sidebar on desktop, top bar on phones).
+import { Pencil, Trophy, UserRound, ChevronRight } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AppShell from "../components/AppShell";
@@ -40,24 +39,42 @@ export default function Account() {
 
   return (
     <AppShell>
-      <h1 className="mb-6 animate-fade-up text-2xl font-extrabold tracking-tight sm:text-3xl">Account</h1>
+      <h1 className="mb-6">Account &amp; settings</h1>
+      <section aria-labelledby="profile">
+        <h2 id="profile" className="mb-3 text-lg font-semibold">
+          Profile
+        </h2>
+        <Card className="flex animate-fade-up items-center gap-4">
+          <Avatar id={profile?.avatar} size="md" />
+          <div className="min-w-0">
+            <p className="truncate font-bold">{profile?.displayName || user?.email.split("@")[0]}</p>
+            <p className="truncate text-sm text-muted">{profile?.username && "@" + profile.username}</p>
+            <p className="truncate text-sm text-muted">{user?.email}</p>
+          </div>
+        </Card>
 
-      {/* Who you are */}
-      <Card className="flex animate-fade-up items-center gap-4">
-        <Avatar id={profile?.avatar} size="md" />
-        <div className="min-w-0">
-          <p className="truncate font-bold">{profile?.displayName}</p>
-          <p className="truncate text-sm text-muted">@{profile?.username}</p>
-          <p className="truncate text-sm text-muted">{user?.email}</p>
-        </div>
-      </Card>
-
-      {/* Links */}
+        <Card className="mt-3 p-2">
+          <Link className="menuitem" to="/onboarding">
+            <Pencil /> Edit name &amp; avatar <ChevronRight className="ml-auto" />
+          </Link>
+          <Link className="menuitem" to="/badges">
+            <Trophy /> Badges <ChevronRight className="ml-auto" />
+          </Link>
+          <Link className="menuitem" to="/hero">
+            <UserRound /> Avatar &amp; XP <ChevronRight className="ml-auto" />
+          </Link>
+        </Card>
+      </section>
+      <h2 className="mt-7 text-lg font-semibold">Settings</h2>
       <Card className="mt-4 flex animate-fade-up flex-col gap-1 p-2">
         <Link to="/privacy" className="rounded-xl px-4 py-3 text-sm font-semibold hover:bg-surface-2">
           Privacy Policy
         </Link>
-        <button type="button" onClick={handleLogout} className="rounded-xl px-4 py-3 text-left text-sm font-semibold hover:bg-surface-2 cursor-pointer">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="rounded-xl px-4 py-3 text-left text-sm font-semibold hover:bg-surface-2 cursor-pointer"
+        >
           Log out
         </button>
       </Card>
@@ -72,7 +89,11 @@ export default function Account() {
           </p>
 
           {!deleteOpen ? (
-            <Button variant="secondary" className="mt-4 !border-danger/50 !text-danger" onClick={() => setDeleteOpen(true)}>
+            <Button
+              variant="secondary"
+              className="mt-4 !border-danger/50 !text-danger"
+              onClick={() => setDeleteOpen(true)}
+            >
               Delete my account
             </Button>
           ) : (
@@ -87,7 +108,15 @@ export default function Account() {
                 error={error}
               />
               <div className="flex gap-3">
-                <Button variant="secondary" onClick={() => { setDeleteOpen(false); setPassword(""); setError(""); }} disabled={busy}>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setDeleteOpen(false);
+                    setPassword("");
+                    setError("");
+                  }}
+                  disabled={busy}
+                >
                   Cancel
                 </Button>
                 <button

@@ -50,14 +50,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [justOnboarded, setJustOnboarded] = useState(false);
 
-  // On page load: ask the backend "am I logged in?" (it checks the cookie).
-  // Note: when logged out, the browser console shows a red "401" for /api/auth/me — that's expected.
   useEffect(() => {
-    loadToken() // app: load the saved token first (website: does nothing)
-      .then(() => api<{ user: User }>("/auth/me"))
-      .then((data) => setUser(data.user))
-      .catch(() => setUser(null))
-      .finally(() => setLoading(false));
+    let active = true;
+    async function restoreSession() {
+      try {
+        await loadToken();
+        if (!active) return;
+        const { user } = await api<{ user: User | null }>("/auth/session");
+        if (active) setUser(user);
+      } catch {
+        if (active) setUser(null);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void restoreSession();
+    return () => { active = false; };
   }, []);
 
   // The server sends { user, token }. Website uses the cookie; the app keeps the token.

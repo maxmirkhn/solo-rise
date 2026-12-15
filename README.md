@@ -1,6 +1,24 @@
 # Solo Rise
 
-**Rise every day.** Solo Rise turns your daily habits into quests. Tick them off to earn XP, level up your hero, grow your stats, and keep your streak alive.
+Plan the week and check off daily tasks in Today. Start a focus timer beside any task. The planner starts with four daily study tasks worth 20 points. Monday through Saturday each have four 5-point main tasks and room for one optional zero-point Bonus. Complete the four main tasks to earn a streak day. Sunday is a rest day and carries the streak forward. The weekly target is 120 points.
+
+Open Profile with the bottom gear for Badges and Avatar & XP. Progress includes quest XP history. Planner points never change XP.
+
+### Updating an existing database
+
+The planner needs one additional table. With the intended database configured in backend/.env, run the following from the repository root. The SQL is additive and can be rerun. It does not reset any account, quest or XP data.
+
+```powershell
+cd backend
+npx prisma db execute --schema prisma/schema.prisma --file prisma/add-planner.sql
+cd ..
+```
+
+New installations can use the normal setup below. Run `npm --prefix backend test` for the planner tests. To use an isolated API during frontend development, set `SOLO_API` to its origin before starting Vite.
+
+### Planner storage
+
+The API serializes changes per user and rejects stale revisions. The Planner JSON document contains recurrence rules, dated task lists, celebration dates, a timestamp-based timer, and daily focus totals. A day inherits the scheduled rules until it is edited. Past days are read-only. Existing plans retain their original historical scores. The first planner request after the update records the local switch date. From then on, the first four tasks score and extra saved tasks remain visible without points. The starter template covers the entire first week, while historical reviews begin on the first planner visit. Earlier device-local Pomodoro counts lack session durations and are excluded from focus analytics.
 
 It runs as a website, as an installable app (PWA), and as an Android app.
 
@@ -13,8 +31,8 @@ It runs as a website, as an installable app (PWA), and as an Android app.
 - **Badges**: 14 achievements to unlock, each with a progress bar.
 - **Progress**: a 7-day XP chart, this week compared with last week, and your history for the last 14 days.
 - **Challenges**: ready-made 7-day plans (Phone Reset, Mentality Reset, Morning Routine, Dopamine Detox, Fitness Kickstart, Study Sprint). One tap adds the daily tasks to your quests, a new lesson unlocks each day, and finishing every day gives +100 XP. Add your own in `backend/src/challenges.ts`.
-- **Focus mode**: a Pomodoro page (25 minutes of focus, then a 5-minute break) with a ring timer and a count of today's sessions. Open it from the Focus tab; the timer keeps running on other tabs.
-- **Try before signing up**: the landing page has a playable demo hero.
+- **Focus mode**: a task timer with customizable durations and breaks with a ring timer and a count of today's sessions. Open it from the Focus tab; the timer keeps running on other tabs.
+- **Try before signing up**: the homepage has a Today preview with four sample tasks and a focus timer. It resets on reload.
 - **Account**: forgot-password emails, account deletion, and a privacy policy page.
 
 ## Tech stack
@@ -101,7 +119,7 @@ Run these inside `frontend/`:
 │   │   ├── pages/             # One file per page
 │   │   ├── components/        # AppShell, PlayerCard, QuestBoard, …
 │   │   ├── context/           # AuthContext (who is logged in)
-│   │   └── lib/               # API helper, game rules, Pomodoro store
+│   │   └── lib/               # API helper, game rules, timer helpers
 │   ├── android/               # Capacitor Android project
 │   └── vercel.json            # Forwards /api to Render, serves the single-page app
 ├── docs/                      # Deploy guide, testing checklist, progress notes
@@ -114,6 +132,7 @@ Every route starts with `/api`. All of them except `health` and the auth routes 
 
 | Area | Routes |
 |---|---|
+| Planner | `GET /planner?date=YYYY-MM-DD`, `POST /planner` with a version and action |
 | Health | `GET /health` |
 | Auth | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/forgot-password`, `/auth/reset-password` · `GET /auth/me` · `DELETE /auth/account` |
 | Profile | `GET /profile/username-available?u=` · `PUT /profile` |

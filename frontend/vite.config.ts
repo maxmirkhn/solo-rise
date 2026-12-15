@@ -18,9 +18,9 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: "Solo Rise",
         short_name: "Solo Rise",
-        description: "Real-life RPG habit app. Complete daily quests, earn XP, level up. Rise every day.",
-        theme_color: "#05060f",
-        background_color: "#05060f", // splash screen color while the app opens
+        description: "Plan your week, focus on a task and track your progress.",
+        theme_color: "#fafaf8",
+        background_color: "#fafaf8", // splash screen color while the app opens
         display: "standalone", // no browser bar — looks like a real app
         start_url: "/dashboard",
         icons: [
@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => ({
     // Any request to /api/... is forwarded to the backend on port 4000.
     // To the browser it all looks like one site, so login cookies just work.
     proxy: {
-      "/api": "http://localhost:4000",
+      "/api": process.env.SOLO_API || "http://localhost:4000",
     },
   },
 }));

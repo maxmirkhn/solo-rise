@@ -1,7 +1,4 @@
-// Onboarding: "Create your hero" in 3 steps, shown once after signup.
-//   Step 1: display name   Step 2: username (live availability check + 🎲 roll)   Step 3: avatar
-// When finished, saveProfile() marks the profile as onboarded and the route guard
-// moves the user to /dashboard, where the "hero awakens" intro plays.
+import {useNavigate} from "react-router-dom"
 import { useEffect, useState, type FormEvent } from "react";
 import Avatar from "../components/Avatar";
 import Button from "../components/Button";
@@ -19,18 +16,19 @@ const USERNAME_RULE = /^[a-z0-9_]{3,20}$/;
 type UsernameStatus = "idle" | "invalid" | "checking" | "available" | "taken" | "error";
 
 const STEPS = [
-  { title: "What should we call you, hero?", subtitle: "This is the name on your Player Card." },
+  { title: "What should we call you?", subtitle: "This is the name on your Player Card." },
   { title: "Claim your username", subtitle: "Your unique handle. Friends will find you by it later." },
   { title: "Choose your class", subtitle: "Pick the hero that feels like you. Just for looks — every class can do every quest." },
 ];
 
 export default function Onboarding() {
-  const { saveProfile, logout } = useAuth();
+  const navigate=useNavigate()
+  const { saveProfile, user, logout } = useAuth();
 
   const [step, setStep] = useState(0); // 0, 1 or 2
-  const [displayName, setDisplayName] = useState("");
-  const [username, setUsername] = useState("");
-  const [avatar, setAvatar] = useState<string | null>(null);
+  const [displayName, setDisplayName] = useState(user?.profile?.displayName??"");
+  const [username, setUsername] = useState(user?.profile?.username??"");
+  const [avatar, setAvatar] = useState<string | null>(user?.profile?.avatar??null);
   const [status, setStatus] = useState<UsernameStatus>("idle");
   const [serverError, setServerError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -40,6 +38,7 @@ export default function Onboarding() {
      ("debounce") so we don't ask the server on every single letter. */
   useEffect(() => {
     const u = username.trim();
+    if(u&&u===user?.profile?.username)return setStatus("available");
     if (!u) return setStatus("idle");
     if (!USERNAME_RULE.test(u)) return setStatus("invalid");
 
@@ -78,7 +77,7 @@ export default function Onboarding() {
     setServerError("");
     try {
       await saveProfile({ displayName: displayName.trim(), username: username.trim(), avatar: avatar! });
-      // Success: route guard redirects to /dashboard automatically
+      navigate("/hero")
     } catch (err) {
       const message = err instanceof Error ? err.message : "Something went wrong.";
       setServerError(message);

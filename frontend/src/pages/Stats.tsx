@@ -12,7 +12,7 @@ export default function Stats() {
   return (
     <AppShell>
       <div className="mb-6 animate-fade-up">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Stats</h1>
+        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Quest stats</h1>
         <p className="mt-1 text-muted">Every {XP_PER_STAT_POINT} XP from a quest = +1 point in its stat.</p>
       </div>
 

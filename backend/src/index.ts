@@ -4,6 +4,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
+import plannerRoutes from "./routes/planner";
 import authRoutes from "./routes/auth";
 import profileRoutes from "./routes/profile";
 import questRoutes from "./routes/quests";
@@ -53,6 +54,7 @@ app.use("/api/auth/forgot-password", authLimiter);
 app.use("/api/auth/reset-password", authLimiter);
 app.use("/api/auth/account", authLimiter); // password check → also limit guessing
 app.use("/api/auth", authRoutes);
+app.use("/api/planner", plannerRoutes);
 app.use("/api/profile", profileRoutes);
 app.use("/api/quests", questRoutes);
 app.use("/api/stats", statsRoutes);

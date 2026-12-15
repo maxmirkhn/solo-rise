@@ -24,6 +24,7 @@ model User {
   bonuses     DailyBonus[]
   resets      PasswordReset[]
   challenges  ChallengeRun[]
+  planner     Planner?
 }
 
 // The player's game data. Created empty at signup, filled in during onboarding (P3).
@@ -125,4 +126,11 @@ model PasswordReset {
   createdAt DateTime  @default(now())
 
   @@index([userId])
+}
+
+// One versioned schedule per account, including dated exceptions and focus history.
+model Planner {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  state Json
 }

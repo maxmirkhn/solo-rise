@@ -159,7 +159,7 @@ export function greetingFor(date = new Date()) {
   if (h >= 5 && h < 12) return { text: "Good morning", emoji: "☀️" };
   if (h >= 12 && h < 17) return { text: "Good afternoon", emoji: "🌤️" };
   if (h >= 17 && h < 22) return { text: "Good evening", emoji: "🌆" };
-  return { text: "Late night grind", emoji: "🌙" };
+  return { text: "Good evening", emoji: "🌙" };
 }
 
 const DAILY_LINES = [
