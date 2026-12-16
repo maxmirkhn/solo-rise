@@ -165,7 +165,7 @@ export default function Tasks({ day }: { day: Schedule }) {
                 Task name
                 <input name="title" autoFocus required pattern=".*\S.*" maxLength={160} defaultValue={task?.title} />
               </label>
-              <p>Four main tasks earn 5 points each. The fifth is a zero-point Bonus. Sundays are for rest.</p>
+              <p>Add up to four main tasks (5 points each) and one Bonus.</p>
               <label>
                 Schedule
                 <input type="date" name="to" required readOnly={task?.done} min={data!.today} defaultValue={date} />

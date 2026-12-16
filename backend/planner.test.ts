@@ -6,6 +6,15 @@ const date = "2026-12-14",
   tomorrow = addDays(date, 1);
 function setup() {
   const p = createPlan(date);
+  // New plans are empty. These tests use four daily main tasks.
+  p.rules = ["One", "Two", "Three", "Four"].map((title) => ({
+    title,
+    id: title,
+    start: date,
+    repeat: "daily",
+    workdays: true,
+    points: 5,
+  }));
   const read = (day = date) => snapshot(p, day, day, 0);
   const write = (input: object, day = date, now = 0) => apply(p, action.parse(input), day, now, () => day);
   const check = (i: number, day = date, done = true) =>
@@ -36,9 +45,9 @@ test("one celebration per day, undo, consecutive dates, gap and longest streak",
   assert.equal(complete(tomorrow).filter(Boolean).length, 1);
   assert.equal(read(tomorrow).current, 2);
   const afterGap = addDays(date, 3);
-  assert.equal(read(afterGap).current, 0);
+  assert.equal(read(afterGap).current, 2); // paused, can still be saved today
   complete(afterGap);
-  assert.equal(read(afterGap).current, 1);
+  assert.equal(read(addDays(afterGap, 1)).current, 1); // not saved: a new streak
   assert.equal(read(afterGap).longest, 2);
 });
 test("empty day cannot qualify", () => {
@@ -143,4 +152,80 @@ test("reject bad input, future recurring conflicts and excessive copies", () => 
   assert.equal(JSON.stringify(p), before);
   p.days[date] = [...tasks(p, tomorrow), { id: "extra", title: "Extra", done: false, points: 0 }];
   assert.throws(() => write({ kind: "copy", date, to: tomorrow, week: false }), Conflict);
+});
+test("a tiny step lasts across breaks, breaks can be skipped and thoughts are saved for later", () => {
+  const { p, read, write } = setup();
+  const [first, second] = tasks(p, date);
+  assert.throws(() => write({ kind: "step", text: "Read it" }), Conflict);
+  write({ kind: "start", seconds: 60, id: first.id, rest: false });
+  write({ kind: "step", text: "Read it" });
+  settle(p, 60000, () => date);
+  write({ kind: "start", seconds: 300, id: first.id, rest: true }, date, 60000);
+  write({ kind: "start", seconds: 60, id: first.id, rest: false }, date, 61000);
+  assert.equal(p.timer?.step, "Read it");
+  assert.equal(p.timer?.rest, false);
+  assert.equal(p.focus[date], 60000); // the skipped break adds no focus time
+  write({ kind: "stop" }, date, 61000);
+  write({ kind: "start", seconds: 60, id: second.id, rest: false }, date, 61000);
+  assert.equal(p.timer?.step, undefined);
+
+  write({ kind: "park", text: " Update resume " });
+  assert.equal(read().later[0].text, "Update resume");
+  write({ kind: "unpark", id: read().later[0].id });
+  assert.deepEqual(read().later, []);
+  assert.equal(action.safeParse({ kind: "park", text: "  " }).success, false);
+});
+test("one round keeps the streak, one missed day can be saved with 30 minutes, two cannot", () => {
+  const { p, read } = setup();
+  const minute = 60000;
+  const study = (d: string, minutes: number) => {
+    p.focus[d] = minutes * minute;
+    p.sessions[d] = 1;
+  };
+  const day = (n: number) => addDays(date, n); // 0 = Monday
+  study(day(0), 4);
+  assert.equal(read(day(0)).current, 0); // shorter than 5 minutes
+  study(day(0), 5);
+  study(day(1), 15);
+  assert.equal(read(day(1)).current, 2);
+  assert.equal(read(day(1)).comeback, null);
+  assert.equal(read(day(2)).current, 2); // today isn't missed yet
+
+  // Wednesday missed, Thursday is the comeback day
+  assert.deepEqual(read(day(3)).comeback, { days: 2, ms: 0, goal: 30 * minute, done: false, rest: false });
+  study(day(3), 15);
+  assert.equal(read(day(3)).comeback?.done, false);
+  assert.equal(read(day(4)).current, 1); // 15 minutes starts a new streak
+  study(day(3), 30);
+  assert.deepEqual(read(day(3)).comeback, { days: 3, ms: 30 * minute, goal: 30 * minute, done: true, rest: false });
+  assert.equal(read(day(4)).current, 3);
+  assert.equal(read(day(4)).comeback, null);
+
+  // Friday and Saturday missed: gone
+  assert.equal(read(day(5)).current, 3);
+  assert.equal(read(day(7)).current, 0);
+  assert.equal(read(day(7)).comeback, null);
+
+  // Only Saturday missed: Sunday rests and Monday can save it
+  study(day(4), 15);
+  assert.equal(read(day(6)).comeback?.rest, true);
+  study(day(7), 30);
+  assert.equal(read(day(7)).current, 5);
+  assert.equal(read(day(7)).longest, 5);
+});
+test("a new plan is empty and finishing your own short list keeps the streak", () => {
+  const p = createPlan(date);
+  const read = (day = date) => snapshot(p, day, day, 0);
+  const write = (input: object) => apply(p, action.parse(input), date, 0, () => date);
+  assert.equal(read().week.every((d) => d.total === 0), true);
+  assert.equal(read().current, 0);
+  write({ kind: "save", date, to: date, title: "Read 10 pages", repeat: "daily" });
+  write({ kind: "save", date, to: date, title: "Call mom", repeat: "once" });
+  assert.deepEqual(tasks(p, tomorrow).map((t) => t.title), ["Read 10 pages"]);
+  const [first, second] = tasks(p, date);
+  write({ kind: "check", date, id: first.id, done: true });
+  assert.equal(read().current, 0);
+  write({ kind: "check", date, id: second.id, done: true });
+  assert.equal(read().current, 1);
+  assert.equal(read().week[0].earned, 10);
 });

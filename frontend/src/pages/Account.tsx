@@ -1,6 +1,6 @@
-import { Pencil, Trophy, UserRound, ChevronRight } from "lucide-react";
+import { ChartNoAxesColumn, ChevronRight, Flag, ListChecks, Pencil, Trophy, UserRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import Avatar from "../components/Avatar";
 import Button from "../components/Button";
@@ -10,7 +10,6 @@ import { useAuth } from "../context/AuthContext";
 
 export default function Account() {
   const { user, logout, deleteAccount } = useAuth();
-  const navigate = useNavigate();
   const profile = user?.profile;
 
   // Delete flow: closed → open (asks for password) → deleting
@@ -19,18 +18,12 @@ export default function Account() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function handleLogout() {
-    await logout();
-    navigate("/");
-  }
-
   async function handleDelete(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
     try {
-      await deleteAccount(password);
-      navigate("/"); // account is gone → back to the landing page
+      await deleteAccount(password); // account is gone → ProtectedRoute goes back to the landing page
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
       setBusy(false);
@@ -57,6 +50,15 @@ export default function Account() {
           <Link className="menuitem" to="/onboarding">
             <Pencil /> Edit name &amp; avatar <ChevronRight className="ml-auto" />
           </Link>
+          <Link className="menuitem" to="/quests">
+            <ListChecks /> Quests <ChevronRight className="ml-auto" />
+          </Link>
+          <Link className="menuitem" to="/challenges">
+            <Flag /> 7-day challenges <ChevronRight className="ml-auto" />
+          </Link>
+          <Link className="menuitem" to="/stats">
+            <ChartNoAxesColumn /> Quest stats <ChevronRight className="ml-auto" />
+          </Link>
           <Link className="menuitem" to="/badges">
             <Trophy /> Badges <ChevronRight className="ml-auto" />
           </Link>
@@ -72,7 +74,7 @@ export default function Account() {
         </Link>
         <button
           type="button"
-          onClick={handleLogout}
+          onClick={logout}
           className="rounded-xl px-4 py-3 text-left text-sm font-semibold hover:bg-surface-2 cursor-pointer"
         >
           Log out

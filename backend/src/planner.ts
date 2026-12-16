@@ -17,6 +17,10 @@ export const action = z.discriminatedUnion("kind", [
     seconds: z.number().int().min(60).max(86400),
     rest: z.boolean(),
   }),
+  // "I'm stuck" help: a tiny next step for this round, and thoughts saved for later
+  z.object({ kind: z.literal("step"), text: fields.title }),
+  z.object({ kind: z.literal("park"), text: fields.title }),
+  z.object({ kind: z.literal("unpark"), id: z.string() }),
   z.object({ kind: z.enum(["pause", "resume", "stop", "skip", "reset"]) }),
 ]);
 type Task = { id: string; title: string; points: number; done: boolean };
@@ -24,6 +28,7 @@ type Rule = Omit<Task, "done"> & { workdays?: boolean; start: string; until?: st
 type Timer = {
   id?: string;
   title: string;
+  step?: string;
   rest: boolean;
   remaining: number;
   total: number;
@@ -41,6 +46,7 @@ export type Plan = {
   focus: Record<string, number>;
   sessions: Record<string, number>;
   timer: Timer | null;
+  later?: { id: string; text: string }[];
 };
 export function createPlan(today: string): Plan {
   const start = weekOf(today);
@@ -48,9 +54,7 @@ export function createPlan(today: string): Plan {
     version: 0,
     start: today,
     scoringFrom: start,
-    rules: ["Solve one DSA problem", "Revise one DSA problem", "Learn backend development", "English practice"].map(
-      (title) => ({ title, id: randomUUID(), start, repeat: "daily", workdays: true, points: 5 }),
-    ),
+    rules: [], // everyone adds their own tasks
     days: {},
     celebrated: [],
     focus: {},
@@ -112,12 +116,16 @@ function validateSeries(p: Plan, start: string, repeat: "daily" | "weekly") {
     }
   for (const [d, items] of Object.entries(p.days)) if (occurs(d)) checkCapacity(items);
 }
+const ROUND_MS = 5 * 60000; // shortest finished round that counts for the streak
+const COMEBACK_MS = 30 * 60000; // focus time that saves a streak after one missed day
 function summary(p: Plan, date: string) {
   const fixed = !!p.scoringFrom && date >= p.scoringFrom,
     rest = fixed && sunday(date);
   const list = tasks(p, date),
     done = list.filter((t) => t.done);
   const sum = (ts: Task[]) => ts.reduce((n, t) => n + t.points, 0);
+  const ms = p.focus[date] ?? 0;
+  const qualified = fixed ? !rest && sum(done) === 20 : list.length > 0 && list.length === done.length;
   return {
     date,
     rest,
@@ -126,8 +134,10 @@ function summary(p: Plan, date: string) {
     earned: rest ? 0 : sum(done),
     count: done.length,
     total: list.length,
-    qualified: fixed ? !rest && sum(done) === 20 : list.length > 0 && list.length === done.length,
-    ms: p.focus[date] ?? 0,
+    qualified, // every main task done
+    // Counts for the streak: everything planned is done (even if it's one task), or one finished round
+    active: qualified || (!rest && ((list.length > 0 && done.length === list.length) || (!!p.sessions[date] && ms >= ROUND_MS))),
+    ms,
   };
 }
 export function snapshot(p: Plan, today: string, anchor: string, now: number) {
@@ -144,27 +154,41 @@ export function snapshot(p: Plan, today: string, anchor: string, now: number) {
     };
   });
   const history = [];
+  // One missed day pauses the streak. Focusing for 30 minutes on the next working day continues it.
   let run = 0,
     longest = 0,
-    current = 0;
+    missed = false;
+  let comeback: { days: number; ms: number; goal: number; done: boolean; rest: boolean } | null = null;
   for (let d = p.start < today ? p.start : today; d <= today; d = addDays(d, 1)) {
     const day = summary(p, d);
     history.push(day);
+    const saved = missed && !day.rest && day.ms >= COMEBACK_MS;
+    if (missed && d === today)
+      comeback = { days: run + (saved ? 1 : 0), ms: day.ms, goal: COMEBACK_MS, done: saved, rest: day.rest };
     if (day.rest) continue;
-    if (day.qualified) run++;
-    else if (d !== today) run = 0;
+    if (saved || (day.active && !missed)) {
+      run++;
+      missed = false;
+    } else if (d !== today) {
+      if (missed) {
+        // The comeback day is over without 30 minutes: start again
+        run = day.active ? 1 : 0;
+        missed = false;
+      } else missed = run > 0;
+    }
     longest = Math.max(longest, run);
-    current = run;
   }
   return {
     today,
     transition: p.scoringFrom === today && !!p.upgraded,
     week,
     history,
-    current,
+    current: run,
     longest,
+    comeback,
     version: p.version,
     timer: p.timer,
+    later: p.later ?? [],
     now,
     sessions: p.sessions[today] ?? 0,
   };
@@ -216,18 +240,36 @@ export function apply(p: Plan, a: z.infer<typeof action>, today: string, now: nu
 function mutate(p: Plan, a: z.infer<typeof action>, today: string, now: number, dayAt: (ms: number) => string) {
   if (today < p.start) p.start = today;
   if (a.kind === "start") {
-    ensure(!p.timer?.remaining, "Stop your current session first.");
+    // A break can be skipped by starting the next round
+    ensure(!p.timer?.remaining || p.timer.rest, "Stop your current session first.");
     const task = tasks(p, today).find((t) => t.id === a.id);
     ensure(!a.id || (task && !task.done));
     p.timer = {
       id: a.id,
       date: today,
       title: task?.title ?? (a.rest ? "Break" : "Focus"),
+      // Keep the tiny step while working on the same task
+      step: a.id && p.timer?.id === a.id ? p.timer.step : undefined,
       total: a.seconds * 1000,
       remaining: a.seconds * 1000,
       since: now,
       rest: a.rest,
     };
+    return false;
+  }
+  if (a.kind === "step") {
+    ensure(p.timer);
+    p.timer.step = a.text;
+    return false;
+  }
+  if (a.kind === "park") {
+    const later = p.later ?? [];
+    ensure(later.length < 50, "Your list for later is full. Remove something first.");
+    p.later = [...later, { id: randomUUID(), text: a.text }];
+    return false;
+  }
+  if (a.kind === "unpark") {
+    p.later = (p.later ?? []).filter((x) => x.id !== a.id);
     return false;
   }
   if (a.kind === "reset" || a.kind === "skip") {
@@ -238,7 +280,7 @@ function mutate(p: Plan, a: z.infer<typeof action>, today: string, now: number, 
     const total = a.kind === "skip" ? (rest ? 300000 : 1500000) : t.total;
     p.timer = {
       ...t,
-      ...(a.kind === "skip" ? { id: undefined, title: rest ? "Break" : "Focus", date: today } : {}),
+      ...(a.kind === "skip" ? { id: undefined, step: undefined, title: rest ? "Break" : "Focus", date: today } : {}),
       rest,
       since: null,
       total,
