@@ -4,6 +4,7 @@ import { api } from "../lib/api";
 import { useAuth } from "./AuthContext";
 import { Modal } from "../components/Modal";
 import { Flame } from "lucide-react";
+import { chime } from "../lib/chime";
 
 export type Task = { id: string; title: string; points: number; done: boolean; repeat: "once" | "daily" | "weekly" };
 export type Day = {
@@ -12,7 +13,8 @@ export type Day = {
   target: number;
   total: number;
   count: number;
-  qualified: boolean;
+  qualified: boolean; // every main task done
+  active: boolean; // counts for the streak: a finished round or every planned task
   fixed: boolean;
   rest: boolean;
   ms: number;
@@ -26,6 +28,7 @@ export type Timer = {
   total: number;
   since: number | null;
   rest: boolean;
+  step?: string; // tiny next step, from "I'm stuck"
 };
 export type Data = {
   version: number;
@@ -35,7 +38,10 @@ export type Data = {
   today: string;
   current: number;
   longest: number;
+  // Set the day after a missed day. Times are in milliseconds.
+  comeback?: { days: number; ms: number; goal: number; done: boolean; rest: boolean } | null;
   timer: Timer | null;
+  later?: { id: string; text: string }[]; // thoughts saved during a round
   now: number;
   sessions: number;
   celebrate: boolean;
@@ -150,6 +156,13 @@ function StoreProvider({ children, id }: { children: ReactNode; id: string }) {
     );
     return () => clearTimeout(timer);
   }, [data, refresh, busy]);
+  // Play a sound when a running round or break reaches zero, on any page
+  const ran = useRef(false);
+  useEffect(() => {
+    const t = data?.timer;
+    if (ran.current && t && t.remaining === 0) chime();
+    ran.current = !!t?.since;
+  }, [data?.timer]);
   async function send(action: object) {
     if (!data || writing.current) return false;
     writing.current = true;
@@ -176,7 +189,8 @@ function StoreProvider({ children, id }: { children: ReactNode; id: string }) {
     try {
       const r = await api<Data>(path, { method: "POST", body: { action, version: data.version } });
       if (path === currentPath.current) setData({ ...r, offset: r.now - Date.now() });
-      if (r.celebrate) setWin(r.current);
+      // While a comeback is unfinished the streak isn't safe yet, so don't celebrate it
+      if (r.celebrate && !(r.comeback && !r.comeback.done)) setWin(r.current);
       try {
         localStorage.setItem(key, String(r.version));
       } catch {

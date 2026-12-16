@@ -32,6 +32,9 @@ export type ProfileInput = { displayName: string; username: string; avatar: stri
 type AuthContextValue = {
   user: User | null; // null = logged out
   loading: boolean; // true while we check the cookie on page load
+  offline: boolean; // true if that check failed, so we don't know yet who is logged in
+  retrySession: () => Promise<void>; // check again (the Retry button)
+  loggedOut: boolean; // true after logging out or deleting the account → go to the home page, not /login
   justOnboarded: boolean; // true right after onboarding → dashboard plays the "hero awakens" intro
   clearJustOnboarded: () => void;
   login: (email: string, password: string) => Promise<void>;
@@ -48,25 +51,33 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [offline, setOffline] = useState(false);
+  const [loggedOut, setLoggedOut] = useState(false);
   const [justOnboarded, setJustOnboarded] = useState(false);
+
+  // Ask the server who is logged in. A logged-out visitor gets a normal answer (user: null),
+  // so an error here means the server couldn't be reached, NOT that the user is logged out.
+  const retrySession = useCallback(async (isActive: () => boolean = () => true) => {
+    setLoading(true);
+    try {
+      await loadToken();
+      if (!isActive()) return;
+      const { user } = await api<{ user: User | null }>("/auth/session");
+      if (!isActive()) return;
+      setUser(user);
+      setOffline(false);
+    } catch {
+      if (isActive()) setOffline(true);
+    } finally {
+      if (isActive()) setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
-    async function restoreSession() {
-      try {
-        await loadToken();
-        if (!active) return;
-        const { user } = await api<{ user: User | null }>("/auth/session");
-        if (active) setUser(user);
-      } catch {
-        if (active) setUser(null);
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void restoreSession();
+    void retrySession(() => active);
     return () => { active = false; };
-  }, []);
+  }, [retrySession]);
 
   // The server sends { user, token }. Website uses the cookie; the app keeps the token.
   async function login(email: string, password: string) {
@@ -85,6 +96,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function logout() {
     await api("/auth/logout", { method: "POST" }).catch(() => {}); // log out locally even if this fails
     await clearToken();
+    setLoggedOut(true);
     setUser(null);
   }
 
@@ -92,6 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function deleteAccount(password: string) {
     await api("/auth/account", { method: "DELETE", body: { password } });
     await clearToken();
+    setLoggedOut(true);
     setUser(null);
   }
 
@@ -113,7 +126,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, justOnboarded, clearJustOnboarded, login, signup, logout, saveProfile, updateProfile, deleteAccount }}
+      value={{ user, loading, offline, retrySession: () => retrySession(), loggedOut, justOnboarded, clearJustOnboarded, login, signup, logout, saveProfile, updateProfile, deleteAccount }}
     >
       {children}
     </AuthContext.Provider>

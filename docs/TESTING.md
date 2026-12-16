@@ -17,122 +17,101 @@ You should see:
 
 Open **http://localhost:5173**. Stop the app with **Ctrl+C**.
 
-> Only after changing `backend/prisma/schema.prisma`: run `npm run db:push` once before `npm run dev`.
-> P5 and P6 did NOT change the database, so no db:push is needed for them.
+> After changing `backend/prisma/schema.prisma`, run `npm run db:push` once before `npm run dev`.
+
+**Planner tests:** `npm --prefix backend test` → 12 tests pass.
 
 **Phone view:** press **F12**, then **Ctrl+Shift+M**, and pick a phone (e.g. iPhone SE).
 
 ---
 
-## P1 — Landing page
-- [ ] 1. Dark page with a blue/purple glow, headline **"Rise every day."** ("Rise" in a gradient)
-- [ ] 2. Hero shows a sample Player Card (Arin, LV 7, XP bar)
-- [ ] 3. Navbar links (Features / How it works / FAQ) scroll smoothly to each section
-- [ ] 4. Feature cards lift and glow on mouse hover
-- [ ] 5. FAQ questions open and close; **+** turns into **×**
-- [ ] 6. Phone view: everything in one column, no sideways scrolling
+## 1. Home page (logged out)
+- [ ] 1. Light page with the headline **"Plan today's tasks. Focus on one."**
+- [ ] 2. **Today preview**: tick a task → 5 / 20 pts and "1 of 4 main tasks complete"
+- [ ] 3. **Start focus** in the preview → the timer counts down from 15:00. Reloading the page resets the preview
+- [ ] 4. Features / How it works / FAQ links scroll to each section
+- [ ] 5. FAQ questions open and close
+- [ ] 6. Phone view: one column, no sideways scrolling
 
-## P2 — Sign up / Log in
-- [ ] 1. Click **Sign up** → "Create your hero" page
-- [ ] 2. Type a password: the **Password power** bar fills (Weak → Rookie → Warrior → Legend)
-- [ ] 3. A password under 8 characters → error under the field
-- [ ] 4. **Show / Hide** toggles the password
-- [ ] 5. Sign up with an email that's already used → "Email already in use"
-- [ ] 6. Log in with a wrong password → "Wrong email or password"
-- [ ] 7. Refresh the page while logged in → still logged in
-- [ ] 8. Log out, then open `localhost:5173/dashboard` → sent to `/login`
+## 2. Sign up / Log in
+- [ ] 1. **Sign up** with a password under 8 characters → error under the field
+- [ ] 2. Sign up with a good password → **Today** opens empty and asks "What do you want to do today?"
+- [ ] 3. Sign up with an email that's already used → "This email already has an account"
+- [ ] 4. Log in with a wrong password → "Wrong email or password"
+- [ ] 5. Refresh while logged in → still logged in
+- [ ] 6. Log out → home page. Then open `localhost:5173/dashboard` → sent to `/login`
 
-## P3 — Onboarding + Player Card
-- [ ] 1. A NEW account goes to **Create your hero — Step 1 of 3**
-- [ ] 2. Step 1: Continue stays grey until the name has 2+ characters
-- [ ] 3. Step 2: type a username → "Checking…" → green **✓ available**. Type `a!` → red rule message
-- [ ] 4. Step 2: **🎲 Roll** fills in a random username
-- [ ] 5. Step 3: picking an avatar makes it glow; the preview updates
-- [ ] 6. **Awaken my hero** → "*Name* has awakened" animation → Dashboard
-- [ ] 7. Dashboard greeting matches the time of day ("Good morning/afternoon/evening")
-- [ ] 8. Player Card: avatar, name, @username, Level 1, **Novice**, XP bar
-- [ ] 9. Desktop: sidebar on the left. Phone view: tab bar at the bottom
-- [ ] 10. Log out and log back in → straight to Dashboard (no onboarding again)
+**Forgot password** (without a Resend key, the link appears in the terminal under `📧 [DEV EMAIL]`)
+- [ ] 7. Login page → **Forgot password?** → enter your email → open the link → save a new password
+- [ ] 8. The new password works and the old one doesn't
+- [ ] 9. Open the same link again → "invalid or has expired"
 
-## P4 — Daily Quests
-- [ ] 1. Empty board shows **starter quests** → tap one → it's added
-- [ ] 2. **+ Add** → pop-up: title, stat chips, difficulty (Easy 10 / Normal 20 / Hard 30 / Epic 50)
-- [ ] 3. Tick a quest → circle fills, **"+20 XP"** floats up, Player Card XP bar grows, "1 / N done"
-- [ ] 4. Untick → XP goes back down
-- [ ] 5. Have 3+ quests, tick them all → gold **PERFECT DAY** banner, "+25 Perfect Day!"
-- [ ] 6. Untick one after Perfect Day → banner disappears, bonus taken back
-- [ ] 7. Pass 100 XP total → full-screen **LEVEL UP!** (tap to skip), card shows the new level
-- [ ] 8. ✎ on a quest → change the title → saved
-- [ ] 9. ✎ → **Delete quest** → **Yes, delete** → gone (XP you already earned stays)
-- [ ] 10. **Quests** tab in the menu works and shows the same board
-- [ ] 11. Next day (after midnight): all quests are un-ticked again
+## 3. Today
+- [ ] 0. Type a task and press **Add** (or Enter). Tick **Repeat every day** → it is there tomorrow too
+- [ ] 1. Today then shows **one task** and one **Start 15 minutes** button
+- [ ] 2. **Change task or time** → pick another task or 5 / 15 / 25 / 45 minutes
+- [ ] 3. **See my full day** shows points, all tasks and the week. Tap again to hide it
 
-## P5 — Stats + Streak
-- [ ] 1. Player Card shows a **🔥 streak badge** and 5 stat emojis with bars
-- [ ] 2. First quest of the day → toast **"🔥 Streak started! Day 1"** (or "Streak saved! Day N")
-- [ ] 3. **Stats** tab: big streak card (number, Best, flame name) + 5 stat cards, 👑 on the strongest
-- [ ] 4. Tick a Strength quest → Strength points go up (+1 per 10 XP)
-- [ ] 5. Untick it → points go back down
-- [ ] 6. With a streak but nothing done today → red warning "Complete a quest today to keep your streak!"
-- [ ] 7. (Over several days) miss ONE day → streak survives, "🛡️ Rest day used this week". Miss TWO days in a row → streak resets
+In the full day:
+- [ ] 4. Tick a task → +5 points. Tick it again → the points go back
+- [ ] 5. With four main tasks, the button says **Add bonus**. The bonus is worth no points
+- [ ] 6. With five tasks, **Add task** → "Your day is full"
+- [ ] 7. **⋯** on a task → edit, move up / down, reschedule and delete all work
+- [ ] 8. Finish all four main tasks → **Streak complete** pop-up and 20 / 20 points
+- [ ] 9. Tap the streak button → streak details and calendar. One finished round of 5+ minutes turns today green
+- [ ] 10. "This week" shows **Goal · 120 points**, and "Weekly goal reached" only at 120
+- [ ] 11. On Sunday: "Rest day", and the streak is kept
+- [ ] 12. (Over several days) miss ONE day → a challenge appears: focus for 30 minutes to continue the streak. Finish it → "Streak saved!"
+- [ ] 13. Miss TWO days in a row, or the challenge → the streak starts again
 
-## P6 — Achievements (Badges)
-- [ ] 1. **Badges** tab unlocked in the menu → "X / 14 unlocked" + progress bar
-- [ ] 2. Badges grouped: Quests, Streaks, Levels, Perfect Days, Stats
-- [ ] 3. Locked badges are grey with a progress bar (e.g. "3 / 10")
-- [ ] 4. Unlocked badges glow with "✓ Unlocked"
-- [ ] 5. New account: complete the first quest → toast **"🏆 Badge unlocked: ⚔️ First Quest"**
-- [ ] 6. Complete a quest in each of the 5 stats → **Well-Rounded** unlocks
-- [ ] 7. Get a Perfect Day → **Perfect Day** badge unlocks
+## 4. Focus (Pomodoro)
+- [ ] 1. **Start** → "Round 1 of 4" counts down, also in the browser tab
+- [ ] 2. **Pause** holds the time, **Resume** continues
+- [ ] 3. Refresh or open another page → the timer is still there
+- [ ] 4. Round ends → a sound, "Round complete" and **Take a 5-minute break**
+- [ ] 5. Break ends → a sound, and **Start next round** continues the same task
+- [ ] 6. After the 4th round, the break is 15 minutes
+- [ ] 7. **Skip break** starts the next round straight away
+- [ ] 8. **Mark done** finishes the task and shows the next one
 
-## P7 — Progress
-- [ ] 1. **Progress** tab unlocked in the menu
-- [ ] 2. Big "**X XP** — Last 7 days" number + green ▲ / red ▼ "vs previous week"
-- [ ] 3. 7 bars (one per day), **Today** label highlighted, XP number above each bar
-- [ ] 4. A Perfect Day bar is **gold**
-- [ ] 5. Tick a quest, open Progress → today's bar is taller
-- [ ] 6. **History**: days listed newest first ("Today", "Yesterday", "Mon, Nov 30"), each quest with its stat emoji and XP, "✨ Perfect Day bonus" line when earned
-- [ ] 7. A deleted quest still shows in history as *Deleted quest* (XP kept)
-- [ ] 8. **Hero title**: Player Card shows "@username · The Scholar" (or Titan / Stoic / Artisan / Steadfast) based on your top stat
-- [ ] 9. **Yesterday recap** (needs quests done yesterday): first time you open Home today → "📜 Yesterday: 3 quests · +105 XP · 💪 Strength +7". Refresh → it's gone (shows once per day). ✕ hides it
+**I'm stuck** (during a round)
+- [ ] 9. "It feels too hard or scary" → write a tiny step → it shows on the timer
+- [ ] 10. "I want to do something else too" → write it → it appears under **For later** on Focus and in the full day
+- [ ] 11. "I want to check my phone" and "I'm bored" → show the minutes left
 
-## P8 — App + online (after following `docs/DEPLOY.md`)
+## 5. Weekly Planner
+- [ ] 1. The arrows change the week. Tapping a day shows its tasks
+- [ ] 2. Past days can't be edited
+- [ ] 3. **Copy day** copies the tasks to another date
+- [ ] 4. Next week → **Reuse previous week** copies the whole week
+- [ ] 5. Add a task with **Repeat: Daily** or **Weekly** → it appears on later days
+
+## 6. Progress
+- [ ] 1. The weekly chart, all-time numbers, monthly points and calendar show your work
+- [ ] 2. **View quest XP & history** opens the XP page
+
+## 7. Profile
+- [ ] 1. Profile links open: Edit name & avatar, Quests, 7-day challenges, Quest stats, Badges, Avatar & XP
+- [ ] 2. **Edit name & avatar**: three steps, then the Avatar & XP page shows the new name
+- [ ] 3. **Quests**: add a quest, tick it → XP goes up. Untick it → XP goes back
+- [ ] 4. Tick 3 or more quests, all of them → **PERFECT DAY**, +25 XP
+- [ ] 5. **7-day challenges**: start one → its daily tasks appear
+- [ ] 6. **Badges**: the first finished quest unlocks "First Quest"
+- [ ] 7. **Privacy Policy** opens
+- [ ] 8. **Delete my account** → a wrong password is refused. The right password deletes the account and opens the home page
+- [ ] ⚠️ Use a TEST account for step 8. Deleting is permanent
+
+## 8. No connection
+- [ ] 1. Stop the server, then refresh Today → **Can't reach the server** with a Retry button, not the login page
+- [ ] 2. Start the server and press **Retry** → Today opens and you are still logged in
+
+## 9. Online and Android (after following `docs/DEPLOY.md`)
 - [ ] 1. `https://<render-address>/api/health` shows `{"ok":true,...}`
-- [ ] 2. Your Vercel address opens the landing page (padlock 🔒 = HTTPS)
-- [ ] 3. Sign up / log in / quests all work online; refresh keeps you logged in
-- [ ] 4. Open `<vercel-address>/dashboard` directly → works (no 404)
-- [ ] 5. **Install**: Chrome ⋮ → Install app (phone) or install icon in the address bar (PC) → opens full-screen with the Solo Rise icon
-- [ ] 6. **APK**: installs on the phone, icon "Solo Rise" on the home screen, dark splash with the logo
-- [ ] 7. APK: sign up / log in works; close the app completely and reopen → still logged in
-- [ ] 8. APK: log out → reopen → logged out
-
-## Fixes (after the project check)
-**Phone top/bottom edges**
-- [ ] 1. Android app / installed iPhone app: the top bar (logo + avatar) sits BELOW the clock/battery, not under it
-- [ ] 2. The bottom tab bar sits above the phone's gesture/nav bar
-- [ ] 3. The quest pop-up's buttons aren't hidden at the bottom
-
-**Forgot password** (locally, without a Resend key, the link appears in the terminal under `📧 [DEV EMAIL]`)
-- [ ] 4. Login page → **Forgot password?** → enter your email → "Check your email 📬"
-- [ ] 5. Copy the link from the terminal (or the email online) → "Choose a new password" page with the strength bar
-- [ ] 6. Two different passwords → "The two passwords don't match"
-- [ ] 7. Save → "Password changed ✅" → log in with the NEW password works, the old one doesn't
-- [ ] 8. Open the same link again → "invalid or has expired" + "Get a new link →"
-
-**Account + delete**
-- [ ] 9. Tap your avatar (top bar on phone / sidebar on desktop) → **Account** page with name, @username, email
-- [ ] 10. **Privacy Policy** link opens `/privacy` (also linked in the landing footer and on the signup page)
-- [ ] 11. **Delete my account** → wrong password → "Wrong password"
-- [ ] 12. Right password → **Delete forever** → back on the landing page; logging in with that email fails
-- [ ] ⚠️ Use a TEST account for 11–12 — deleting is permanent
-
-## Landing demo (try before sign up)
-- [ ] 1. Logged OUT, open the landing page → hero card with a moving glowing border, avatar in a ring, "Quests reset in hh:mm:ss" ticking
-- [ ] 2. Tap "20 push-ups" → +20 XP floats, ring + XP grow, 💪 goes up, "🔥 1 day streak" appears
-- [ ] 3. Tap a second quest → **LEVEL UP! 2** over the card → then "Keep my hero — sign up free" box
-- [ ] 4. Reload the page → demo progress is still there. "Reset demo" clears it
-- [ ] 5. Scroll down → "Climb from Novice to Legend" rank ladder
-- [ ] 6. Logged in: Player Card avatar has the XP ring; quest board shows "resets in hh:mm:ss"
+- [ ] 2. Your Vercel address opens the home page, and sign up / log in / tasks work
+- [ ] 3. Open `<vercel-address>/dashboard` directly → no 404
+- [ ] 4. **Install** from Chrome → opens full-screen with the Solo Rise icon
+- [ ] 5. APK: log in, close the app completely and reopen → still logged in
+- [ ] 6. APK: the top and bottom bars aren't hidden behind the clock or the gesture bar
 
 ---
 
@@ -141,9 +120,8 @@ Open **http://localhost:5173**. Stop the app with **Ctrl+C**.
 | What you see | Most likely cause | Fix |
 |---|---|---|
 | `npm error ... Could not read package.json` | Wrong folder | `cd d:\Development\WebProjects\solo-rise` first |
-| Sign up / anything → **500** in Network tab | Backend not running, or tables missing | Check the terminal shows `[api] ✅ ... running`. If it does, run `npm run db:push` |
-| "Can't reach the server. Is the backend running?" | Backend stopped | Ctrl+C, then `npm run dev` again |
-| Red **401** on `/api/auth/me` in Console while logged out | Normal | Nothing — it's the "am I logged in?" check answering "no" |
+| "Can't reach the server" | Backend stopped, or no internet | Ctrl+C, then `npm run dev` again |
+| **500** in the Network tab | Database tables missing | Run `npm run db:push` |
 | Page blank | Opened `index.html` directly | Use http://localhost:5173 |
 
 **Where to find the real error:** the terminal running `npm run dev` → the blue `[api]` lines.

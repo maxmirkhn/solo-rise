@@ -1559,3 +1559,241 @@ dialog::backdrop {
     font-size: 13px;
   }
 }
+
+/* Pomodoro card: one task, one main button */
+.pomo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 18px;
+  padding: 38px 24px 30px;
+  text-align: center;
+  color: #203f31;
+  background: var(--tint);
+  border: 1px solid #d4e4d6;
+  border-radius: 22px;
+}
+.pomo.resting {
+  background: #fdf6ea;
+  border-color: #f0e1c4;
+}
+.pomo > small {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sage);
+}
+.pomo > h2 {
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.pomo > p {
+  max-width: 420px;
+  font-size: 15px;
+  color: #4d6658;
+}
+.pomo > .step {
+  padding: 10px 16px;
+  font-weight: 600;
+  color: #203f31;
+  background: white;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.pomo .bloom {
+  width: 124px;
+  height: 124px;
+}
+.pomo .clock {
+  font-size: clamp(52px, 12vw, 76px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.pomo .actions {
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.pomo .actions .primary {
+  color: #294b3b;
+  background: white;
+  border: 1px solid #cfdfd2;
+  box-shadow: none;
+}
+.growButton.big {
+  min-height: 56px;
+  margin-top: 8px;
+  padding: 0 34px;
+  font-size: 18px;
+}
+.plainLink {
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
+  color: #4d6658;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rounds {
+  display: flex;
+  gap: 8px;
+}
+.rounds i {
+  width: 11px;
+  height: 11px;
+  border: 2px solid #8fb39d;
+  border-radius: 50%;
+}
+.rounds .full {
+  background: var(--sage);
+  border-color: var(--sage);
+}
+.pick[aria-pressed="true"] {
+  font-weight: 650;
+  color: var(--blue);
+  background: var(--lilac);
+}
+.fullDay {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  margin-bottom: 22px;
+  padding: 0 18px;
+  font-weight: 600;
+  background: white;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+}
+.fullDay span {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dim);
+}
+.fullDay svg {
+  width: 18px;
+}
+.later {
+  margin: 22px 0;
+}
+.later h2 {
+  margin-bottom: 10px;
+  font-size: 17px;
+  font-weight: 650;
+}
+.later li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px 8px 20px;
+  overflow-wrap: anywhere;
+}
+.later li + li {
+  border-top: 1px solid var(--edge);
+}
+
+/* Streak challenge after a missed day */
+.comeback {
+  display: flex;
+  gap: 14px;
+  margin: 22px 0 0;
+  padding: 18px 20px;
+  color: #6b3a10;
+  background: #fff4e6;
+  border: 1px solid #f6dcbb;
+  border-radius: 18px;
+}
+.comeback > svg {
+  flex: none;
+  color: #f37924;
+}
+.comeback > div {
+  flex: 1;
+  min-width: 0;
+}
+.comeback h2 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.comeback p {
+  margin-top: 4px;
+  font-size: 14px;
+}
+.comeback .track {
+  background: #f6dfc3;
+}
+.comeback .track div {
+  background: #e98031;
+}
+.comeback small {
+  display: block;
+  margin-top: 7px;
+  font-size: 13px;
+}
+
+/* Quick add: type a task, press Add */
+.quickAdd {
+  margin-bottom: 18px;
+}
+.quickAdd.first {
+  margin-top: 24px;
+  padding: 34px 24px 26px;
+  text-align: center;
+  background: var(--tint);
+  border: 1px solid #d4e4d6;
+  border-radius: 22px;
+}
+.quickAdd h2 {
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.quickAdd p {
+  margin: 8px 0 20px;
+  color: #4d6658;
+}
+.quickRow {
+  display: flex;
+  gap: 8px;
+}
+.first .quickRow {
+  max-width: 480px;
+  margin: 0 auto;
+}
+.quickRow input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: 16px;
+  background: white;
+  border: 1px solid #d5dad6;
+  border-radius: 12px;
+}
+.quickAdd .primary {
+  flex: none;
+  min-height: 48px;
+}
+.quickAdd label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-top: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.quickAdd label input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+}

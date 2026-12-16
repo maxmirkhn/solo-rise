@@ -4,7 +4,7 @@ import { DURATIONS, formatTime } from "../lib/pomodoro";
 import { Bloom } from "./Bloom";
 import { PointsMeter } from "./Overview";
 
-const samples = ["Solve one DSA problem", "Revise one DSA problem", "Learn backend development", "English practice"];
+const samples = ["Read 10 pages", "Finish one important thing", "Walk for 15 minutes", "Clean my desk"];
 const duration = DURATIONS.focus * 1000;
 
 // The public preview has no account, API, or storage. Reloading always starts a fresh sample day.

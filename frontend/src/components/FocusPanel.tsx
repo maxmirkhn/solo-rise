@@ -1,11 +1,10 @@
 import { Bloom } from "./Bloom";
-import { Modal } from "./Modal";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Pause, Play, Square, Maximize2 } from "lucide-react";
 
 import { usePlan, type Task } from "../context/Planner";
-import { formatTime, DURATIONS } from "../lib/pomodoro";
+import { formatTime, useCountdown, DURATIONS } from "../lib/pomodoro";
 
 export function StartFocus({ task, close }: { task?: Task; close?: () => void }) {
   const { send, busy, data, error } = usePlan();
@@ -38,7 +37,7 @@ export function StartFocus({ task, close }: { task?: Task; close?: () => void })
                   aria-pressed={rest === !!i}
                   onClick={() => {
                     setRest(!!i);
-                    setMinutes(i ? "5" : "25");
+                    setMinutes(String((i ? DURATIONS.break : DURATIONS.focus) / 60));
                   }}
                 >
                   {v}
@@ -73,55 +72,15 @@ export function StartFocus({ task, close }: { task?: Task; close?: () => void })
     </form>
   );
 }
-export function FocusPanel({ expanded = false, idle = false }: { expanded?: boolean; idle?: boolean }) {
+// Small timer bar for pages other than Today and Focus. They show the full Pomodoro card.
+export function FocusPanel() {
   const { data, send, busy } = usePlan();
+  const { left, remaining } = useCountdown();
   const t = data?.timer;
-  const [choose, setChoose] = useState(false);
-  const next = data?.week
-    .find((d) => d.date === data.today)
-    ?.tasks.filter((t) => !t.done)
-    .sort((a, b) => b.points - a.points)[0];
-  const [, tick] = useState(0);
-  useEffect(() => {
-    if (!t?.since) return;
-    const id = setInterval(() => tick((x) => x + 1), 500);
-    return () => clearInterval(id);
-  }, [t?.since]);
-  const remaining = t ? Math.max(0, t.remaining - (t.since ? Date.now() + data!.offset - t.since : 0)) : 0;
-  const left = Math.ceil(remaining / 1000);
-  useEffect(() => {
-    if (!t?.since) return;
-    const old = document.title;
-    document.title = formatTime(left) + " · " + t.title;
-    return () => {
-      document.title = old;
-    };
-  }, [left, t]);
-  if (!data) return null;
-  if (!t) {
-    if (!idle || !next) return null;
-    return (
-      <section className="focusPanel ready" aria-label="Next task">
-        <Bloom progress={0} />
-        <div className="focusName">
-          <small>{next.points ? "Up next" : "Optional bonus"}</small>
-          <strong>{next.title}</strong>
-        </div>
-        <button className="growButton" onClick={() => setChoose(true)}>
-          <Play />
-          Start focus
-        </button>
-        {choose && (
-          <Modal title="Start focus" close={() => setChoose(false)}>
-            <StartFocus task={next} close={() => setChoose(false)} />
-          </Modal>
-        )}
-      </section>
-    );
-  }
+  if (!t) return null;
   const canFinish = t.id && data.today === t.date;
   return (
-    <section className={"focusPanel " + (expanded ? "expanded" : "")} aria-label="Focus timer">
+    <section className="focusPanel" aria-label="Focus timer">
       <Bloom progress={1 - remaining / t.total} />
       <div className="focusName">
         <small role="status">
@@ -159,15 +118,9 @@ export function FocusPanel({ expanded = false, idle = false }: { expanded?: bool
             )}
           </button>
         ) : (
-          <button
-            className="growButton"
-            disabled={busy}
-            onClick={() =>
-              send({ kind: "start", id: canFinish ? t.id : undefined, seconds: t.total / 1000, rest: t.rest })
-            }
-          >
-            {t.rest ? "Repeat break" : "Continue studying"}
-          </button>
+          <Link className="growButton" to="/focus">
+            Continue
+          </Link>
         )}
         {canFinish && (
           <button
@@ -182,11 +135,9 @@ export function FocusPanel({ expanded = false, idle = false }: { expanded?: bool
           <Square />
           Stop
         </button>
-        {!expanded && (
-          <Link to="/focus" aria-label="Expand timer" className="tool">
-            <Maximize2 />
-          </Link>
-        )}
+        <Link to="/focus" aria-label="Expand timer" className="tool">
+          <Maximize2 />
+        </Link>
       </div>
     </section>
   );

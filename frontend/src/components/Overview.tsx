@@ -120,7 +120,7 @@ export function Calendar({ streak = false }: { streak?: boolean }) {
               key={i}
               title={day?.rest ? "Rest day" : day ? day.earned + " / " + day.target + " pts" : key}
               style={!i ? { gridColumnStart: ((start.getDay() + 6) % 7) + 1 } : undefined}
-              className={day?.qualified ? "hit" : day?.earned && !streak ? "some" : ""}
+              className={(streak ? day?.active : day?.qualified) ? "hit" : day?.earned && !streak ? "some" : ""}
               aria-current={key === data!.today ? "date" : undefined}
             >
               {i + 1}
@@ -156,7 +156,7 @@ export function Streak() {
   }, [open]);
   const { data } = usePlan();
   if (!data) return null;
-  const { current, longest, today, history } = data;
+  const { current, longest, today, history, comeback } = data;
   return (
     <div className="streakWrap" ref={root}>
       <button className="flame" aria-expanded={open} aria-controls="streakDetails" onClick={() => set(!open)}>
@@ -170,17 +170,19 @@ export function Streak() {
             {current} days current · {longest} days longest
           </p>
           <p>
-            {history.at(-1)?.rest
-              ? "Rest day · Your streak is safe."
-              : history.at(-1)?.qualified
-                ? "Today is complete"
-                : "Finish four main tasks to qualify today."}
+            {comeback && !comeback.done
+              ? "Focus for " + comeback.goal / 60000 + " minutes " + (comeback.rest ? "tomorrow" : "today") + " to continue your streak."
+              : history.at(-1)?.rest
+                ? "Rest day · Your streak is safe."
+                : history.at(-1)?.active
+                  ? "Today counts. Your streak is safe."
+                  : "Finish one round to keep your streak today."}
           </p>
           <div className="grid7 recent">
             {Array.from({ length: 7 }, (_, i) => {
               const d = shift(today, i - 6);
               return (
-                <span key={d} className={history.find((h) => h.date === d)?.qualified ? "hit" : ""}>
+                <span key={d} className={history.find((h) => h.date === d)?.active ? "hit" : ""}>
                   {label(d, { weekday: "short" })}
                 </span>
               );
@@ -188,7 +190,8 @@ export function Streak() {
           </div>
           <Calendar streak />
           <p className="sub">
-            Green marks a complete day. Sunday keeps your streak going without adding a day. Bonus tasks are optional.
+            Green marks a streak day: one finished round of at least 5 minutes, or every task you planned. Sunday is for rest.
+            If you miss one day, focus for 30 minutes the next day to continue.
           </p>
         </section>
       )}

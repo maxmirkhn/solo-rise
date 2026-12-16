@@ -1,0 +1,189 @@
+// Pomodoro: the "do this now" card on Today and Focus.
+// One task at a time: 15 minutes of work → a short break → the same task again.
+// Every 4th break is longer. "I'm stuck" helps when work feels hard, boring or distracting.
+import { useState } from "react";
+import { CircleHelp, Coffee, Pause, Play, Square } from "lucide-react";
+import { usePlan, type Task } from "../context/Planner";
+import { DURATIONS, LONG_BREAK, ROUNDS, formatTime, useCountdown } from "../lib/pomodoro";
+import { Bloom } from "./Bloom";
+import { Modal } from "./Modal";
+import StuckHelp from "./StuckHelp";
+
+export default function Pomodoro() {
+  const { data, send, busy } = usePlan();
+  const { left, remaining } = useCountdown();
+  const [picked, setPicked] = useState<string>(); // task chosen with "Change task or time"
+  const [minutes, setMinutes] = useState(DURATIONS.focus / 60);
+  const [popup, setPopup] = useState<"change" | "stuck">();
+  if (!data) return null;
+
+  const t = data.timer;
+  const today = data.week.find((d) => d.date === data.today);
+  // Unfinished tasks, main tasks before the bonus
+  const open = (today?.tasks ?? []).filter((x) => !x.done).sort((a, b) => b.points - a.points);
+  const next: Task | undefined = open.find((x) => x.id === (t?.id ?? picked)) ?? open[0];
+
+  const finished = data.sessions % ROUNDS; // rounds finished in this set of 4
+  const setDone = data.sessions > 0 && finished === 0;
+  const breakSeconds = setDone ? LONG_BREAK : DURATIONS.break;
+  const startRound = (seconds: number) => send({ kind: "start", id: next?.id, seconds, rest: false });
+  const startBreak = () => send({ kind: "start", id: next?.id, seconds: breakSeconds, rest: true });
+  // Repeat the length of the last round. After a break, use the chosen length.
+  const roundSeconds = t && !t.rest ? t.total / 1000 : minutes * 60;
+
+  /* ---------- No timer: show one task and one button ---------- */
+  if (!t) {
+    if (!next) {
+      if (!today?.total || today.rest) return null;
+      return (
+        <section className="pomo" aria-label="Focus">
+          <small>All done</small>
+          <h2>You finished today’s tasks</h2>
+          <p>Close the laptop and rest. Tomorrow’s plan is ready.</p>
+        </section>
+      );
+    }
+    return (
+      <section className="pomo" aria-label="Focus">
+        <small>{next.points ? "Do this now" : "Optional bonus"}</small>
+        <h2>{next.title}</h2>
+        <p>Only this. Put your phone out of reach and start.</p>
+        <button className="growButton big" disabled={busy} onClick={() => startRound(minutes * 60)}>
+          <Play />
+          Start {minutes} minutes
+        </button>
+        <button className="plainLink" onClick={() => setPopup("change")}>
+          Change task or time
+        </button>
+        {popup === "change" && (
+          <Modal title="Change task or time" close={() => setPopup(undefined)}>
+            <div className="stack">
+              <h2>Pick one task</h2>
+              <div>
+                {open.map((x) => (
+                  <button
+                    key={x.id}
+                    className="menuitem pick"
+                    aria-pressed={x.id === next.id}
+                    onClick={() => setPicked(x.id)}
+                  >
+                    {x.title}
+                  </button>
+                ))}
+              </div>
+              <h2>How long?</h2>
+              <div className="choices">
+                {[5, 15, 25, 45].map((n) => (
+                  <button key={n} aria-pressed={minutes === n} onClick={() => setMinutes(n)}>
+                    {n} min
+                  </button>
+                ))}
+              </div>
+              <button className="primary" onClick={() => setPopup(undefined)}>
+                Done
+              </button>
+            </div>
+          </Modal>
+        )}
+      </section>
+    );
+  }
+
+  /* ---------- A round or a break is running, paused or finished ---------- */
+  const over = !t.remaining;
+  const canFinish = !!t.id && t.id === next?.id && t.date === data.today;
+  const stop = (
+    <button className="stopButton" disabled={busy} onClick={() => send({ kind: "stop" })}>
+      <Square />
+      {over ? "Finish for now" : "Stop"}
+    </button>
+  );
+  const pause = (
+    <button className="growButton" disabled={busy} onClick={() => send({ kind: t.since ? "pause" : "resume" })}>
+      {t.since ? <Pause /> : <Play />}
+      {t.since ? "Pause" : "Resume"}
+    </button>
+  );
+  const markDone = canFinish && (
+    <button
+      className="primary"
+      disabled={busy}
+      onClick={() => send({ kind: "check", id: t.id, date: t.date, done: true, finish: true })}
+    >
+      Mark done
+    </button>
+  );
+  const status = over
+    ? t.rest
+      ? "Break is over"
+      : "Round complete"
+    : !t.since
+      ? "Paused"
+      : t.rest
+        ? "Break"
+        : "Round " + (finished + 1) + " of " + ROUNDS;
+
+  return (
+    <section className={"pomo " + (t.rest ? "resting" : "")} aria-label="Focus">
+      <small role="status">{status}</small>
+      <Bloom progress={1 - remaining / t.total} />
+      {!over && <b className="clock">{formatTime(left)}</b>}
+      <h2>{t.rest ? (over ? (next?.title ?? "Ready for another round?") : "Rest your mind") : t.title}</h2>
+      {t.rest ? (
+        <p>
+          {over ? "You don’t have to feel ready. Just start." : "Stand up, drink water, look far away. Skip the phone."}
+        </p>
+      ) : over ? (
+        <p>
+          {today?.active && (!data.comeback || data.comeback.done)
+            ? "Good work. Your streak is safe today. Take your break."
+            : "Good work. Take your break before you continue."}
+        </p>
+      ) : (
+        t.step && <p className="step">Right now: {t.step}</p>
+      )}
+      <div className="rounds" role="img" aria-label={data.sessions + " rounds finished today"}>
+        {Array.from({ length: ROUNDS }, (_, i) => (
+          <i key={i} className={i < finished || (setDone && (over || t.rest)) ? "full" : ""} />
+        ))}
+      </div>
+      <div className="actions">
+        {over && !t.rest && (
+          <>
+            <button className="growButton" disabled={busy} onClick={startBreak}>
+              <Coffee />
+              Take a {breakSeconds / 60}-minute break
+            </button>
+            {markDone}
+            <button className="primary" disabled={busy} onClick={() => startRound(roundSeconds)}>
+              Skip break
+            </button>
+          </>
+        )}
+        {over && t.rest && (
+          <button className="growButton" disabled={busy} onClick={() => startRound(roundSeconds)}>
+            <Play />
+            Start next round
+          </button>
+        )}
+        {!over && pause}
+        {!over && t.rest && (
+          <button className="primary" disabled={busy} onClick={() => startRound(roundSeconds)}>
+            Skip break
+          </button>
+        )}
+        {!over && !t.rest && (
+          <>
+            <button className="primary" onClick={() => setPopup("stuck")}>
+              <CircleHelp />
+              I’m stuck
+            </button>
+            {markDone}
+          </>
+        )}
+        {stop}
+      </div>
+      {popup === "stuck" && !t.rest && <StuckHelp title={t.title} left={left} close={() => setPopup(undefined)} />}
+    </section>
+  );
+}

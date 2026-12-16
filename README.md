@@ -1,8 +1,8 @@
 # Solo Rise
 
-Plan the week and check off daily tasks in Today. Start a focus timer beside any task. The planner starts with four daily study tasks worth 20 points. Monday through Saturday each have four 5-point main tasks and room for one optional zero-point Bonus. Complete the four main tasks to earn a streak day. Sunday is a rest day and carries the streak forward. The weekly target is 120 points.
+Today opens with one task and one Start button. The rest of the day is behind **See my full day**. Plan the week in Weekly Planner. New accounts start empty: type a task and press Add. Monday through Saturday each have room for up to four 5-point main tasks and one optional zero-point Bonus. One finished focus round of at least 5 minutes, or every task planned for the day, earns a streak day. After one missed day, 30 minutes of focus on the next working day continues the streak; otherwise it starts again. Sunday is a rest day and carries the streak forward. The weekly target is 120 points.
 
-Open Profile with the bottom gear for Badges and Avatar & XP. Progress includes quest XP history. Planner points never change XP.
+Open Profile with the bottom gear for Quests, 7-day challenges, Quest stats, Badges and Avatar & XP. Progress includes quest XP history. Planner points never change XP.
 
 ### Updating an existing database
 
@@ -18,7 +18,7 @@ New installations can use the normal setup below. Run `npm --prefix backend test
 
 ### Planner storage
 
-The API serializes changes per user and rejects stale revisions. The Planner JSON document contains recurrence rules, dated task lists, celebration dates, a timestamp-based timer, and daily focus totals. A day inherits the scheduled rules until it is edited. Past days are read-only. Existing plans retain their original historical scores. The first planner request after the update records the local switch date. From then on, the first four tasks score and extra saved tasks remain visible without points. The starter template covers the entire first week, while historical reviews begin on the first planner visit. Earlier device-local Pomodoro counts lack session durations and are excluded from focus analytics.
+The API serializes changes per user and rejects stale revisions. The Planner JSON document contains recurrence rules, dated task lists, celebration dates, a timestamp-based timer, and daily focus totals. A day inherits the scheduled rules until it is edited. Past days are read-only. Existing plans retain their original historical scores. The first planner request after the update records the local switch date. From then on, the first four tasks score and extra saved tasks remain visible without points. Historical reviews begin on the first planner visit. Earlier device-local Pomodoro counts lack session durations and are excluded from focus analytics.
 
 It runs as a website, as an installable app (PWA), and as an Android app.
 
@@ -27,11 +27,12 @@ It runs as a website, as an installable app (PWA), and as an Android app.
 - **Daily quests**: add up to 20 habits. Each one has a stat (Strength, Intelligence, …) and a difficulty (10 / 20 / 30 / 50 XP). Quests reset at midnight in your own timezone.
 - **Levels and ranks**: every 100 XP is a new level. Ranks go Novice → Rising Warrior → Elite → Champion → Master → Legend.
 - **Perfect Day**: finish all of your quests (3 or more) to get a +25 XP bonus.
-- **Stats and streaks**: 5 stats grow from the quests you finish. Your streak forgives 1 missed day per week.
+- **Stats and streaks**: 5 stats grow from the quests you finish. The quest streak is separate from the planner streak and forgives 1 missed day per week.
 - **Badges**: 14 achievements to unlock, each with a progress bar.
 - **Progress**: a 7-day XP chart, this week compared with last week, and your history for the last 14 days.
 - **Challenges**: ready-made 7-day plans (Phone Reset, Mentality Reset, Morning Routine, Dopamine Detox, Fitness Kickstart, Study Sprint). One tap adds the daily tasks to your quests, a new lesson unlocks each day, and finishing every day gives +100 XP. Add your own in `backend/src/challenges.ts`.
-- **Focus mode**: a task timer with customizable durations and breaks with a ring timer and a count of today's sessions. Open it from the Focus tab; the timer keeps running on other tabs.
+- **Pomodoro**: 15-minute rounds on one task, 5-minute breaks, and a 15-minute break after every 4th round. A sound plays when time is up, and the timer keeps running on other pages and devices.
+- **I'm stuck**: during a round, pick a reason (too hard, something else to do, phone, bored) and get one thing to do. Thoughts you write down wait under **For later**.
 - **Try before signing up**: the homepage has a Today preview with four sample tasks and a focus timer. It resets on reload.
 - **Account**: forgot-password emails, account deletion, and a privacy policy page.
 

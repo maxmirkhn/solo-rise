@@ -26,7 +26,7 @@ const copy = {
   },
   signup: {
     title: "Create your account",
-    subtitle: "Start with a ready-to-use study plan.",
+    subtitle: "Add one task and start.",
     button: "Create account",
     busy: "Creating account…",
     switchText: "Already have an account?",

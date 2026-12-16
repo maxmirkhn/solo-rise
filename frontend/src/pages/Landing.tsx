@@ -19,23 +19,23 @@ const features = [
 const steps = [
   {
     title: "Plan your week",
-    text: "Start with four study tasks. Schedule repeats or copy a day. Each main task is worth 5 points.",
+    text: "Type what you want to do and press Add. Daily tasks can repeat by themselves.",
   },
   { title: "Choose one task", text: "Pick a duration and focus. Mark the task done when you’ve finished the work." },
   {
     title: "Build a streak",
-    text: "Finish your four main tasks to earn the day. Bonus tasks are optional and Sundays are for rest.",
+    text: "Finish one focus round to keep your streak. Miss a day? Focus for 30 minutes the next day and it continues.",
   },
 ];
 
 const faqs = [
   {
-    q: "Can I replace the starter tasks with my own?",
-    a: "Yes. Open Today, tap the three dots beside a task, and choose Edit or reschedule. You can change just that day or set the task to repeat.",
+    q: "What tasks can I add?",
+    a: "Anything: study, work, exercise or chores. You start with an empty list and add your own. To change a task, open Today, tap See my full day, then tap the three dots beside it and choose Edit or reschedule. You can change just that day or set the task to repeat.",
   },
   {
     q: "How do I earn 20 points a day?",
-    a: "Each of your four main tasks earns 5 points when you check it off. Finish all four for 20 points. From Monday through Saturday, that adds up to a weekly target of 120.",
+    a: "You can add up to four main tasks a day, and each earns 5 points when you check it off. Finish four for 20 points. Fewer is fine: finishing everything you planned keeps your streak. From Monday through Saturday, that adds up to a weekly target of 120.",
   },
   {
     q: "Do I need to finish the Bonus task?",
@@ -43,19 +43,19 @@ const faqs = [
   },
   {
     q: "What if the Focus timer ends before I’m done?",
-    a: "Choose Continue studying to start another session. The flower opens as you focus, but you decide when the work is finished. Tap Mark done when you’re ready.",
+    a: "Take the short break, then start the next round on the same task. The flower opens as you focus, but you decide when the work is finished. Tap Mark done when you’re ready.",
   },
   {
     q: "Can I undo a task I checked by mistake?",
-    a: "Yes. Tap the green checkmark again in Today. SoloRise updates your points and streak, and you can check the task off again when you finish.",
+    a: "Yes. Open Today, tap See my full day, then tap the green checkmark again. SoloRise updates your points and streak, and you can check the task off again when you finish.",
   },
   {
     q: "Will taking Sunday off break my streak?",
-    a: "No. Sunday is a rest day. If you finish all four main tasks on Saturday and again on Monday, those days count as consecutive. Missing a main task Monday through Saturday ends the streak.",
+    a: "No. Sunday is a rest day, so Saturday and Monday count as consecutive. From Monday to Saturday, one finished round, or every task you planned, keeps your streak. If you miss one day, focus for 30 minutes the next day to continue it. Missing two days in a row starts a new streak.",
   },
   {
     q: "Where can I see how my week is going?",
-    a: "Today shows your weekly points at a glance. Open Progress to see which days you finished your plan, how much time you spent focusing, and how your monthly totals compare.",
+    a: "See my full day in Today shows your weekly points at a glance. Open Progress to see which days you finished your plan, how much time you spent focusing, and how your monthly totals compare.",
   },
 ];
 
@@ -217,7 +217,7 @@ function Footer() {
           <div className="pointer-events-none absolute inset-0 bg-glow opacity-10" />
           <h2 className="relative text-3xl font-extrabold tracking-tight sm:text-4xl">Ready to plan your day?</h2>
           <p className="relative mx-auto mt-4 max-w-md text-muted">
-            Start with a four-task study plan and adjust it to fit your day.
+            Add one small task and start. That’s all you need.
           </p>
           <div className="relative mt-8">
             <Button to="/signup" size="lg">
