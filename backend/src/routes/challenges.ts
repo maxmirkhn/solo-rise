@@ -55,8 +55,8 @@ router.get("/", async (req, res) => {
     const days = template.days.map((d, i) => {
       const date = addDays(current.startDate, i);
       const status = done.has(date) ? "done" : date < today ? "missed" : date === today ? "today" : "upcoming";
-      // Future lessons stay hidden, so there's something new to unlock every day
-      return { day: i + 1, date, status, title: d.title, tip: date <= today ? d.tip : null };
+      // All lessons are open for now (before: future lessons stayed hidden until their day)
+      return { day: i + 1, date, status, title: d.title, tip: d.tip };
     });
 
     currentData = {

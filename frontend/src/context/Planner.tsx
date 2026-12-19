@@ -33,6 +33,7 @@ export type Timer = {
 export type Data = {
   version: number;
   transition: boolean;
+  reweighted?: boolean; // points by order start today (shown once)
   week: Schedule[];
   history: Day[];
   today: string;

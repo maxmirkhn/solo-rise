@@ -23,7 +23,7 @@ export default function Progress() {
   return (
     <AppShell>
       <div className="mb-6 animate-fade-up">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Quest XP history</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">Quest XP history</h1>
         <p className="mt-1 text-muted">Your last 7 days, and everything you did in the last 2 weeks.</p>
       </div>
 

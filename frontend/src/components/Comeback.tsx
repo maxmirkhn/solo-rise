@@ -13,7 +13,7 @@ export default function Comeback() {
     <section className="comeback" aria-label="Streak challenge">
       <Flame fill="#ff9636" />
       <div>
-        <h2>{c.done ? "Streak saved!" : "You missed a day. Your streak isn’t lost."}</h2>
+        <h2>{c.done ? "Streak saved!" : "Yesterday slipped. You’re not out."}</h2>
         <p>
           {c.done
             ? "Great comeback. You are on a " + streak + "."

@@ -39,6 +39,8 @@ type AuthContextValue = {
   clearJustOnboarded: () => void;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string) => Promise<void>;
+  startGuest: () => Promise<void>; // "Try it now": use the app without an account
+  saveProgress: (email: string, password: string) => Promise<void>; // guest → normal account, keeps everything
   logout: () => Promise<void>;
   saveProfile: (data: ProfileInput) => Promise<void>;
   updateProfile: (profile: Profile) => void; // e.g. after a quest gives XP → Player Card updates instantly
@@ -93,6 +95,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
   }
 
+  async function startGuest() {
+    const data = await api<{ user: User; token?: string }>("/auth/guest", { method: "POST" });
+    await saveToken(data.token);
+    setLoggedOut(false);
+    setUser(data.user);
+  }
+
+  // Same account id, now with an email and password: tasks, rounds and streak stay
+  async function saveProgress(email: string, password: string) {
+    const data = await api<{ user: User; token?: string }>("/auth/claim", { method: "POST", body: { email, password } });
+    await saveToken(data.token);
+    setUser(data.user);
+  }
+
   async function logout() {
     await api("/auth/logout", { method: "POST" }).catch(() => {}); // log out locally even if this fails
     await clearToken();
@@ -126,7 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, offline, retrySession: () => retrySession(), loggedOut, justOnboarded, clearJustOnboarded, login, signup, logout, saveProfile, updateProfile, deleteAccount }}
+      value={{ user, loading, offline, retrySession: () => retrySession(), loggedOut, justOnboarded, clearJustOnboarded, login, signup, startGuest, saveProgress, logout, saveProfile, updateProfile, deleteAccount }}
     >
       {children}
     </AuthContext.Provider>

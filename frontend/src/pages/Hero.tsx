@@ -7,6 +7,7 @@ import QuestBoard from "../components/QuestBoard";
 import YesterdayRecap from "../components/YesterdayRecap";
 import { useAuth } from "../context/AuthContext";
 import { dailyLine, greetingFor } from "../lib/game";
+import { nameOf } from "../lib/api";
 import { useStats } from "../lib/useStats";
 
 export default function Hero() {
@@ -26,8 +27,8 @@ export default function Hero() {
 
       {/* Greeting */}
       <div className="mb-6 animate-fade-up">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-          {greeting.text}, <span className="text-gradient">{profile.displayName || user?.email.split("@")[0]}</span>{" "}
+        <h1 className="text-2xl font-bold sm:text-3xl">
+          {greeting.text}, <span className="text-gradient">{nameOf(user)}</span>{" "}
           {greeting.emoji}
         </h1>
         <p className="mt-1 text-muted">{dailyLine()}</p>

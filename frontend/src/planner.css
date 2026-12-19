@@ -1,11 +1,11 @@
 :root {
-  --ink: #242634;
-  --dim: #6a7081;
-  --blue: #5357d5;
-  --lilac: #efefff;
-  --edge: #e6e6ea;
+  --ink: #1e2a23;
+  --dim: #5e6b62;
+  --blue: #2f5d46;
+  --lilac: #e6eee4;
+  --edge: #e4ded0;
   --green: #19835f;
-  --ring: #ebecef;
+  --ring: #ece7db;
 }
 button,
 a {
@@ -19,7 +19,7 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid #8b91ef;
+  outline: 3px solid #7fa68e;
   outline-offset: 3px;
 }
 .workspace {
@@ -98,7 +98,7 @@ button:disabled {
   stroke-width: 2.6;
 }
 .brand .tool {
-  color: #9497a6;
+  color: #848e86;
   width: 32px;
 }
 .navigation > a,
@@ -107,7 +107,7 @@ button:disabled {
   height: 45px;
   font-size: 14px;
   border-radius: 10px;
-  color: #565c6a;
+  color: #5e6b62;
   gap: 13px;
   padding: 0 14px;
   font-weight: 500;
@@ -137,7 +137,7 @@ button:disabled {
 .identity:hover,
 .tool:hover:not(:disabled),
 .menuitem:hover:not(:disabled) {
-  background: #f5f5f9;
+  background: #f2efe6;
   color: var(--ink);
 }
 .navigation .active,
@@ -160,8 +160,8 @@ button:disabled {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  color: #494dc2;
-  background: #e5e6ff;
+  color: #254a38;
+  background: #d9e7dc;
   flex: none;
 }
 .identity svg {
@@ -295,14 +295,14 @@ button:disabled {
   font-size: 13px;
 }
 .track {
-  background: #eeeff3;
+  background: #ece7db;
   height: 8px;
   margin-top: 14px;
   border-radius: 20px;
   overflow: hidden;
 }
 .track div {
-  background: #6468e3;
+  background: #2f5d46;
   height: 100%;
   transition: width 0.4s ease-out;
   border-radius: 20px;
@@ -329,8 +329,8 @@ button:disabled {
   font-size: 13px;
   border-radius: 7px;
   padding: 2px 6px;
-  background: #ebebee;
-  color: #606475;
+  background: #ece7db;
+  color: #5e6b62;
 }
 .primary,
 .soft,
@@ -354,10 +354,10 @@ button:disabled {
 .primary {
   background: var(--blue);
   color: white;
-  box-shadow: 0 2px 3px #363aa515;
+  box-shadow: 0 2px 3px #2f5d4615;
 }
 .primary:hover {
-  background: #4448bb;
+  background: #254a38;
 }
 .primary:active,
 .tick:active,
@@ -384,7 +384,7 @@ button:disabled {
   gap: 6px;
 }
 .task + .task {
-  border-top: 1px solid #ededf0;
+  border-top: 1px solid #ece7db;
 }
 .tick,
 .tool {
@@ -392,7 +392,7 @@ button:disabled {
   height: 40px;
   flex: none;
   border-radius: 10px;
-  color: #71788b;
+  color: #5e6b62;
 }
 .tick {
   margin-left: -6px;
@@ -402,7 +402,7 @@ button:disabled {
 .tick span {
   height: 22px;
   width: 22px;
-  border: 2px solid #c0c4ce;
+  border: 2px solid #c2c8bf;
   border-radius: 50%;
   transition: 0.2s;
 }
@@ -429,14 +429,14 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 .done .taskname {
-  color: #777e88;
+  color: #6f7a72;
   text-decoration: line-through;
-  text-decoration-color: #a4a9b2;
+  text-decoration-color: #9aa39b;
 }
 .points {
   position: relative;
-  color: #666a80;
-  background: #f4f5f8;
+  color: #5e6b62;
+  background: #f2efe6;
   padding: 4px 10px;
   border-radius: 8px;
   font-size: 12px;
@@ -463,7 +463,7 @@ button:disabled {
   pointer-events: none;
 }
 .timerButton {
-  background: #f6f6fc;
+  background: #f2efe6;
   color: var(--blue);
   width: 35px;
   height: 35px;
@@ -498,14 +498,14 @@ button:disabled {
   color: var(--dim);
 }
 .week a:hover {
-  background: #f7f7fb;
+  background: #f2efe6;
 }
 .week a[aria-current],
 .some {
-  background: #f0f0ff;
+  background: #e6eee4;
   color: var(--blue);
   font-weight: 650;
-  --ring: #d6d7ff;
+  --ring: #cfe0d3;
 }
 .week b {
   width: 30px;
@@ -528,11 +528,11 @@ button:disabled {
   color: var(--blue);
 }
 .week .missed {
-  --ring: #e4e4e7;
-  color: #838593;
+  --ring: #e4ded0;
+  color: #848e86;
 }
 .week .missed b {
-  border: 1px dashed #bdbfc9;
+  border: 1px dashed #c2c8bf;
 }
 .week strong {
   font-size: 18px;
@@ -540,7 +540,7 @@ button:disabled {
 .foot {
   font-size: 12px;
   margin-top: 15px;
-  border-top: 1px solid #eeeef1;
+  border-top: 1px solid #ece7db;
   padding-top: 14px;
 }
 .foot a,
@@ -615,7 +615,7 @@ dialog::backdrop {
 .choices button {
   width: 100%;
   min-width: 0;
-  border: 1px solid #dedfe6;
+  border: 1px solid #dcd5c5;
   border-radius: 10px;
   background: white;
   padding: 11px;
@@ -673,7 +673,7 @@ dialog::backdrop {
   animation: spark 0.9s both;
 }
 .burst i:nth-child(even) {
-  background: #9996fa;
+  background: #7fa68e;
 }
 @keyframes spark {
   from {
@@ -794,14 +794,14 @@ dialog::backdrop {
   color: var(--dim);
 }
 .bars > div > div {
-  background: #f1f2f8;
+  background: #efebe0;
   width: min(34px, 80%);
   display: flex;
   align-items: flex-end;
   border-radius: 6px;
 }
 .bars i {
-  background: #7477e6;
+  background: #3e7a5b;
   width: 100%;
   border-radius: 6px;
 }
@@ -858,7 +858,7 @@ dialog::backdrop {
     border: 0;
     border-radius: 10px;
     font-weight: 500;
-    color: #565c6a;
+    color: #5e6b62;
     min-width: 0;
   }
   .identity svg {
@@ -1015,7 +1015,7 @@ dialog::backdrop {
 }
 
 .week .unplanned {
-  color: #9699a6;
+  color: #848e86;
 }
 .week .complete i {
   background: #e1f6eb;
@@ -1076,7 +1076,7 @@ dialog::backdrop {
 
 /* Today and shared planner controls */
 .workspace {
-  background: #faf9f6;
+  background: #f6f3ea;
   --sage: #34684f;
   --tint: #edf5ec;
 }
@@ -1151,13 +1151,13 @@ dialog::backdrop {
   content: "";
   position: absolute;
   inset: 0 25%;
-  border-inline: 3px solid #faf9f6;
+  border-inline: 3px solid #f6f3ea;
 }
 .daily .track:before {
   content: "";
   position: absolute;
   inset: 0 50%;
-  border-left: 3px solid #faf9f6;
+  border-left: 3px solid #f6f3ea;
 }
 .daily p {
   font-size: 14px;
@@ -1743,14 +1743,6 @@ dialog::backdrop {
 .quickAdd {
   margin-bottom: 18px;
 }
-.quickAdd.first {
-  margin-top: 24px;
-  padding: 34px 24px 26px;
-  text-align: center;
-  background: var(--tint);
-  border: 1px solid #d4e4d6;
-  border-radius: 22px;
-}
 .quickAdd h2 {
   font-size: clamp(22px, 4vw, 30px);
   font-weight: 700;
@@ -1764,10 +1756,6 @@ dialog::backdrop {
 .quickRow {
   display: flex;
   gap: 8px;
-}
-.first .quickRow {
-  max-width: 480px;
-  margin: 0 auto;
 }
 .quickRow input {
   flex: 1;
@@ -1796,4 +1784,257 @@ dialog::backdrop {
   width: 18px;
   height: 18px;
   accent-color: var(--blue);
+}
+/* Guest mode: reminder to save progress (AppShell) */
+.guestBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 18px;
+  padding: 10px 14px;
+  border: 1px solid #cfe0d3;
+  border-radius: 12px;
+  background: var(--lilac);
+  color: var(--ink);
+  font-size: 14px;
+}
+.guestBar a {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--blue);
+  color: white;
+  font-weight: 600;
+}
+/* Share my progress (ShareProgress.tsx) */
+.headerTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.shareButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 9px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: white;
+  color: var(--ink);
+  font-weight: 600;
+}
+.shareButton:hover {
+  border-color: #cfe0d3;
+  background: var(--lilac);
+}
+.shareButton svg {
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 480px) {
+  .shareButton span {
+    display: none; /* icon only on small phones */
+  }
+}
+.shareSheet img {
+  width: 100%;
+  max-height: 52vh;
+  object-fit: contain;
+  border-radius: 14px;
+  border: 1px solid var(--edge);
+}
+.shareSheet .choices {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.shareSheet .choices button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* One-time daily plan (PlanSetup.tsx) */
+.planSetup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 24px 0 18px;
+  padding: 34px 24px 26px;
+  text-align: center;
+  color: #203f31;
+  background: var(--tint);
+  border: 1px solid #d4e4d6;
+  border-radius: 22px;
+}
+.planSetup h2 {
+  font-size: clamp(22px, 4vw, 30px);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.planSetup > p {
+  max-width: 460px;
+  color: #4d6658;
+}
+.planSetup ol {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 520px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.planSetup li {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) 56px 36px;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+}
+.planSetup .level {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--sage);
+}
+.planSetup li input {
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  font-size: 16px;
+  background: white;
+  border: 1px solid #d5dad6;
+  border-radius: 12px;
+}
+.setupPoints {
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.planSetup .plainLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.planSetup .plainLink svg {
+  width: 16px;
+  height: 16px;
+}
+.planSetup label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.planSetup label input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--sage);
+}
+.planSetup small {
+  font-size: 13px;
+  color: #4d6658;
+}
+@media (max-width: 480px) {
+  .planSetup {
+    padding: 26px 14px 22px;
+  }
+  .planSetup li {
+    grid-template-columns: minmax(0, 1fr) 50px 32px;
+  }
+  .planSetup .level {
+    grid-column: 1 / -1; /* the level label sits above its input on small phones */
+    margin-bottom: -4px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Theme A · Sunrise Garden
+   Cream page, deep green for actions, sunrise orange only for the day count.
+   Fraunces for headings, the timer and big numbers; Inter for everything else.
+   ------------------------------------------------------------------ */
+:root {
+  --ink: #1e2a23;
+  --dim: #5e6b62;
+  --blue: #2f5d46; /* old name, now the main green */
+  --lilac: #e6eee4;
+  --edge: #e4ded0;
+  --ring: #ece7db;
+  --sunrise: #e8772e;
+}
+.workspace {
+  background: #f6f3ea;
+}
+.rail {
+  background: #fbf9f3;
+}
+.brand a,
+.greeting h1,
+.daily > h2,
+.paper h2,
+.pomo .clock,
+.score b,
+.flame {
+  font-family: var(--font-display);
+}
+.brand a {
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.brand span {
+  background: #2f5d46;
+}
+.greeting h1 {
+  font-size: clamp(28px, 4.4vw, 36px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.pomo .clock {
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: #1e2a23;
+}
+.pomo > h2 {
+  font-size: 22px;
+  color: #1e2a23;
+}
+.pomo > small {
+  font-size: 15px;
+}
+.score b {
+  color: #2f5d46;
+  font-size: 26px;
+  font-weight: 600;
+}
+.flame {
+  background: #fdeadb;
+  border-color: #f6d3b8;
+  color: #b8541a;
+  font-size: 17px;
+  font-weight: 600;
+}
+.flame[aria-expanded="true"],
+.flame:hover {
+  background: #fbdfc8;
+}
+/* Phone: the day badge sits on its own row above the heading, so the heading keeps the full width */
+@media (max-width: 600px) {
+  .greeting {
+    flex-wrap: wrap;
+  }
+  .greeting > div:first-child {
+    flex: 1 1 100%;
+  }
+  .greeting .headerTools {
+    order: -1;
+    width: 100%;
+    justify-content: flex-end;
+  }
 }

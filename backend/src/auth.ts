@@ -21,7 +21,7 @@ if (!JWT_SECRET || JWT_SECRET.length < 32) {
 
 const isProd = process.env.NODE_ENV === "production";
 export const COOKIE_NAME = "sr_token";
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const DAY_SECONDS = 24 * 60 * 60;
 
 /* ---------- Passwords ---------- */
 
@@ -42,15 +42,15 @@ export function verifyPassword(password: string, hash: string) {
 
 /* ---------- Tokens ---------- */
 
-// A JWT is a signed note saying "this is user X". Valid for 7 days.
-export function signToken(userId: string) {
-  return jwt.sign({ sub: userId }, JWT_SECRET!, { expiresIn: "7d" });
+// A JWT is a signed note saying "this is user X". Valid for 7 days (guests: GUEST_DAYS, see guest.ts).
+export function signToken(userId: string, days = 7) {
+  return jwt.sign({ sub: userId }, JWT_SECRET!, { expiresIn: days * DAY_SECONDS });
 }
 
 /* ---------- Cookies (website) ---------- */
 
 // httpOnly = JavaScript in the browser can't read it (protects against XSS stealing it)
-export function setAuthCookie(res: Response, token: string) {
+export function setAuthCookie(res: Response, token: string, days = 7) {
   res.cookie(COOKIE_NAME, token, {
     httpOnly: true,
     secure: isProd, // HTTPS only in production
@@ -58,7 +58,7 @@ export function setAuthCookie(res: Response, token: string) {
     // (protects against cross-site attacks). Works everywhere because the website always calls /api on
     // its own domain: Vite proxy locally, Vercel rewrite online (frontend/vercel.json).
     sameSite: "lax",
-    maxAge: SEVEN_DAYS_MS,
+    maxAge: days * DAY_SECONDS * 1000,
     path: "/",
   });
 }

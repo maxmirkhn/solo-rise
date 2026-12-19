@@ -21,6 +21,12 @@ export type User = {
   profile: Profile | null;
 };
 
+// Guest mode ("Try it now"): the server gives guests a placeholder email (backend/src/guest.ts)
+export const isGuest = (user: User | null | undefined) => !!user?.email.endsWith("@guest.invalid");
+// The name to show: chosen name → "Guest" → the part of the email before @
+export const nameOf = (user: User | null | undefined) =>
+  user?.profile?.displayName || (isGuest(user) ? "Guest" : user?.email.split("@")[0]) || "Account";
+
 export type Quest = {
   id: string;
   title: string;

@@ -114,7 +114,7 @@ export default function Tasks({ day }: { day: Schedule }) {
                   disabled={!day.tasks[index + delta]}
                   onClick={() => submit({ kind: "order", delta, id: task.id, date })}
                 >
-                  {delta < 0 ? <ArrowUp /> : <ArrowDown />}Move {delta < 0 ? "up" : "down"}
+                  {delta < 0 ? <ArrowUp /> : <ArrowDown />}Move {delta < 0 ? "up (more points)" : "down (fewer points)"}
                 </button>
               ))}
               <button className="menuitem danger" onClick={() => set({ mode: "delete", task })}>
@@ -165,7 +165,10 @@ export default function Tasks({ day }: { day: Schedule }) {
                 Task name
                 <input name="title" autoFocus required pattern=".*\S.*" maxLength={160} defaultValue={task?.title} />
               </label>
-              <p>Add up to four main tasks (5 points each) and one Bonus.</p>
+              <p>
+                Your day is worth 20 points. The top task earns the most, so put the hardest one first. Up to four tasks
+                share the points; a fifth is a Bonus.
+              </p>
               <label>
                 Schedule
                 <input type="date" name="to" required readOnly={task?.done} min={data!.today} defaultValue={date} />

@@ -1,5 +1,7 @@
 // Auth routes — all mounted under /api/auth (see index.ts):
 //   POST /register   create account
+//   POST /guest      "Try it now": a guest account without email (see guest.ts)
+//   POST /claim      guest → normal account ("Save my progress"), keeps all data
 //   POST /login      sign in
 //   POST /logout     sign out
 //   GET  /me         who am I?
@@ -20,6 +22,7 @@ import {
   verifyPassword,
 } from "../auth";
 import { sendEmail } from "../email";
+import { GUEST_DAYS, guestEmail, isGuestEmail } from "../guest";
 
 const router = Router();
 
@@ -27,7 +30,13 @@ const router = Router();
 
 // Rules for the email + password the user sends us
 const credentialsSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Enter a valid email").max(254),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email("Enter a valid email")
+    .max(254)
+    .refine((email) => !isGuestEmail(email), "Enter a valid email"), // guest placeholders can't sign in
   password: z
     .string()
     .min(8, "Password must be at least 8 characters")
@@ -73,6 +82,63 @@ router.post("/register", async (req, res) => {
   const token = signToken(user.id);
   setAuthCookie(res, token); // website uses the cookie
   res.status(201).json({ user, token }); // Android app will use the token
+});
+
+/* ---------- POST /guest ---------- */
+// Start without an account. DUMMY_HASH is the hash of a random password nobody knows,
+// so the guest can only get in with this login (cookie / app token).
+router.post("/guest", async (_req, res) => {
+  const user = await prisma.user.create({
+    data: { email: guestEmail(), passwordHash: DUMMY_HASH, profile: { create: {} } },
+    select: publicUserSelect,
+  });
+  const token = signToken(user.id, GUEST_DAYS);
+  setAuthCookie(res, token, GUEST_DAYS);
+  res.status(201).json({ user, token });
+});
+
+/* ---------- POST /claim ---------- */
+// "Save my progress": give a guest account a real email + password. Same user id → nothing is lost.
+router.post("/claim", requireAuth, async (req, res) => {
+  const parsed = credentialsSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0].message });
+    return;
+  }
+  const me = await prisma.user.findUnique({ where: { id: req.userId } });
+  if (!me) {
+    clearAuthCookie(res);
+    res.status(401).json({ error: "Not logged in" });
+    return;
+  }
+  if (!isGuestEmail(me.email)) {
+    res.status(400).json({ error: "This account is already saved." });
+    return;
+  }
+  const { email, password } = parsed.data;
+  if (await prisma.user.findUnique({ where: { email } })) {
+    res.status(409).json({ error: "Email already in use" });
+    return;
+  }
+  let user;
+  try {
+    user = await prisma.user.update({
+      where: { id: me.id },
+      data: { email, passwordHash: await hashPassword(password) },
+      select: publicUserSelect,
+    });
+  } catch (e) {
+    // Someone signed up with the same email in the meantime (unique email)
+    if ((e as { code?: string }).code === "P2002") {
+      res.status(409).json({ error: "Email already in use" });
+      return;
+    }
+    throw e;
+  }
+  // A normal login from now on (7 days instead of the guest's 30)
+  const token = signToken(user.id);
+  setAuthCookie(res, token);
+  res.json({ user, token });
 });
 
 /* ---------- POST /login ---------- */
@@ -218,7 +284,8 @@ router.post("/reset-password", async (req, res) => {
 router.delete("/account", requireAuth, async (req, res) => {
   const password = typeof req.body?.password === "string" ? req.body.password : "";
   const user = await prisma.user.findUnique({ where: { id: req.userId } });
-  if (!user || !(await verifyPassword(password, user.passwordHash))) {
+  // A guest has no password: being logged in as the guest is enough
+  if (!user || (!isGuestEmail(user.email) && !(await verifyPassword(password, user.passwordHash)))) {
     res.status(401).json({ error: "Wrong password" });
     return;
   }

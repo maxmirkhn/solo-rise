@@ -1,7 +1,7 @@
 // XpRing: a circular progress ring drawn around something (usually the avatar).
 // The ring fills with the blue→violet glow as XP grows toward the next level.
 //
-// Usage: <XpRing percent={72} size={96} color="#4f7cff"><Avatar ... /></XpRing>
+// Usage: <XpRing percent={72} size={96} color="#2f5d46"><Avatar ... /></XpRing>
 import { useId, type ReactNode } from "react";
 
 type Props = {
@@ -25,7 +25,7 @@ export default function XpRing({ percent, size = 96, stroke = 5, color, children
       <svg width={size} height={size} className="absolute inset-0 -rotate-90" aria-hidden="true">
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#4f7cff" />
+            <stop offset="0" stopColor="#2f5d46" />
             <stop offset="1" stopColor="#8b5cf6" />
           </linearGradient>
         </defs>
@@ -42,7 +42,7 @@ export default function XpRing({ percent, size = 96, stroke = 5, color, children
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          style={{ transition: "stroke-dashoffset 0.8s ease-out", filter: `drop-shadow(0 0 6px ${color ?? "#6d6cfb"}99)` }}
+          style={{ transition: "stroke-dashoffset 0.8s ease-out", filter: `drop-shadow(0 0 6px ${color ?? "#2f5d46"}99)` }}
         />
       </svg>
       {children}

@@ -1,4 +1,5 @@
-import { Navigate } from "react-router-dom";
+import { useState } from "react";
+import { Link, Navigate } from "react-router-dom";
 import Button from "../components/Button";
 import Card from "../components/Card";
 import TodayPreview from "../components/TodayPreview";
@@ -11,17 +12,32 @@ import { useAuth } from "../context/AuthContext";
    ===================================================================== */
 
 const features = [
-  { icon: "home", title: "Today", text: "See the tasks you planned, how much each is worth and what remains." },
-  { icon: "timer", title: "Focus", text: "Start a timer next to a task. Take a break and resume when you’re ready." },
-  { icon: "trend", title: "Progress", text: "Review your weekly points, monthly activity and time spent focusing." },
+  {
+    icon: "home",
+    title: "Plan once, not every day",
+    text: "Write your daily plan one time. It comes back Monday to Saturday by itself. No rewriting every week.",
+  },
+  {
+    icon: "trend",
+    title: "Hard work earns more",
+    text: "Every day is worth 20 points. The task you keep avoiding goes on top and earns the most, so you attack it first.",
+  },
+  {
+    icon: "timer",
+    title: "15 minutes at a time",
+    text: "Short rounds for people who get bored or distracted. Stuck? One tap gives you a tiny next step.",
+  },
 ];
 
 const steps = [
   {
-    title: "Plan your week",
-    text: "Type what you want to do and press Add. Daily tasks can repeat by themselves.",
+    title: "Set up once",
+    text: "Write up to four things you want to do every day, hardest first. It takes one minute.",
   },
-  { title: "Choose one task", text: "Pick a duration and focus. Mark the task done when you’ve finished the work." },
+  {
+    title: "Attack the hardest first",
+    text: "Solo Rise shows one task: the hardest. Put your phone away and focus for 15 minutes. Then the next.",
+  },
   {
     title: "Build a streak",
     text: "Finish one focus round to keep your streak. Miss a day? Focus for 30 minutes the next day and it continues.",
@@ -31,11 +47,11 @@ const steps = [
 const faqs = [
   {
     q: "What tasks can I add?",
-    a: "Anything: study, work, exercise or chores. You start with an empty list and add your own. To change a task, open Today, tap See my full day, then tap the three dots beside it and choose Edit or reschedule. You can change just that day or set the task to repeat.",
+    a: "Anything: study, work, exercise or chores. On your first day you write your plan once, hardest task first, and it repeats Monday to Saturday. To change a task, open Today, tap See my full day, then tap the three dots beside it and choose Edit or reschedule. You can change just that day or set the task to repeat.",
   },
   {
     q: "How do I earn 20 points a day?",
-    a: "You can add up to four main tasks a day, and each earns 5 points when you check it off. Finish four for 20 points. Fewer is fine: finishing everything you planned keeps your streak. From Monday through Saturday, that adds up to a weekly target of 120.",
+    a: "Every day is worth 20 points, shared by your tasks in order. One task earns 20. Two earn 12 and 8. Three earn 10, 6 and 4. Four earn 8, 6, 4 and 2. Put the hardest task, the one you keep avoiding, at the top. Finish everything you planned to collect all 20. From Monday through Saturday, that adds up to a weekly target of 120.",
   },
   {
     q: "Do I need to finish the Bonus task?",
@@ -47,7 +63,7 @@ const faqs = [
   },
   {
     q: "Can I undo a task I checked by mistake?",
-    a: "Yes. Open Today, tap See my full day, then tap the green checkmark again. SoloRise updates your points and streak, and you can check the task off again when you finish.",
+    a: "Yes. Open Today, tap See my full day, then tap the green checkmark again. Solo Rise updates your points and streak, and you can check the task off again when you finish.",
   },
   {
     q: "Will taking Sunday off break my streak?",
@@ -68,7 +84,7 @@ function SectionTitle({ label, title, subtitle }: { label: string; title: string
   return (
     <div className="mx-auto mb-12 max-w-2xl text-center">
       <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-primary">{label}</p>
-      <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h2>
+      <h2 className="font-display text-3xl font-bold sm:text-4xl">{title}</h2>
       {subtitle && <p className="mt-4 text-muted">{subtitle}</p>}
     </div>
   );
@@ -120,6 +136,41 @@ function Navbar() {
   );
 }
 
+// "Try it now": opens the real app as a guest, no email needed. Saving comes later.
+function TryNow({ center = false }: { center?: boolean }) {
+  const { startGuest } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function start() {
+    setBusy(true);
+    setError("");
+    try {
+      await startGuest(); // Landing sees the user and opens /dashboard
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong.");
+      setBusy(false);
+    }
+  }
+  return (
+    <div className={"flex flex-col items-center gap-3 " + (center ? "" : "lg:items-start")}>
+      <Button size="lg" onClick={start} disabled={busy}>
+        {busy ? "Opening…" : "Try it now, no sign up"}
+      </Button>
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error} The server may be waking up: try again in a minute.
+        </p>
+      )}
+      <p className="text-sm text-muted">
+        or{" "}
+        <Link to="/signup" className="font-semibold text-primary hover:underline">
+          create an account
+        </Link>
+      </p>
+    </div>
+  );
+}
+
 function Hero() {
   return (
     <section
@@ -127,15 +178,15 @@ function Hero() {
       className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-9 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14 lg:py-16"
     >
       <div className="text-center lg:text-left">
+        <p className="mb-4 text-sm font-semibold text-primary">For students and job seekers who get distracted</p>
         <h1 className="text-balance text-4xl leading-[1.1] font-bold tracking-tight sm:text-5xl lg:text-6xl">
-          Plan today’s tasks. <span className="text-primary">Focus on one.</span>
+          Confused? <span className="text-primary">Just do the next 15 minutes.</span>
         </h1>
         <p className="mx-auto my-5 max-w-md text-base leading-relaxed text-muted lg:mx-0 lg:text-lg">
-          Start a focus session for your next task. Check it off when you finish and see your progress for the day.
+          Plan your day once. Attack the hardest task first, one short round at a time, and build a streak that
+          survives a bad day.
         </p>
-        <Button to="/signup" size="lg">
-          Plan my day
-        </Button>
+        <TryNow />
       </div>
       <TodayPreview />
     </section>
@@ -145,7 +196,7 @@ function Hero() {
 function Features() {
   return (
     <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
-      <SectionTitle label="Features" title="Your daily planner" />
+      <SectionTitle label="Why it works" title="Made for days when starting feels hard" />
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {features.map((f, i) => (
           // animationDelay makes the cards appear one after another
@@ -186,7 +237,7 @@ function HowItWorks() {
 function FAQ() {
   return (
     <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 py-20 sm:px-6">
-      <SectionTitle label="FAQ" title="Using SoloRise day to day" />
+      <SectionTitle label="FAQ" title="Using Solo Rise day to day" />
       <div className="space-y-3">
         {faqs.map((f) => (
           <details
@@ -215,14 +266,12 @@ function Footer() {
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
         <Card className="relative overflow-hidden px-6 py-12 text-center sm:px-12">
           <div className="pointer-events-none absolute inset-0 bg-glow opacity-10" />
-          <h2 className="relative text-3xl font-extrabold tracking-tight sm:text-4xl">Ready to plan your day?</h2>
+          <h2 className="relative font-display text-3xl font-bold sm:text-4xl">Ready to plan your day?</h2>
           <p className="relative mx-auto mt-4 max-w-md text-muted">
             Add one small task and start. That’s all you need.
           </p>
           <div className="relative mt-8">
-            <Button to="/signup" size="lg">
-              Plan my day
-            </Button>
+            <TryNow center />
           </div>
         </Card>
       </div>

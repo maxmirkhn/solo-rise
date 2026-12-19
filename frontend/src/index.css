@@ -12,17 +12,20 @@
    ------------------------------------------------------------------ */
 @theme {
   /* Light surfaces */
-  --color-bg: #fafaf8;
+  --color-bg: #f6f3ea;
   --color-surface: #fff;
-  --color-surface-2: #f3f4f7;
-  --color-border: #e5e6ea;
-  --color-primary: #565ad9;
-  --color-accent: #6264d9;
-  --color-text: #242634;
-  --color-muted: #676b7c;
+  --color-surface-2: #efebe0;
+  --color-border: #e4ded0;
+  --color-primary: #2f5d46;
+  --color-accent: #3e7a5b;
+  --color-text: #1e2a23;
+  --color-muted: #5e6b62;
   --color-success: #15805e;
   --color-danger: #c03945;
   --font-sans: Inter, "Segoe UI", system-ui, sans-serif;
+  /* Theme A: warm serif for headings, the timer and big numbers → font-display */
+  --font-display: Fraunces, Georgia, "Times New Roman", serif;
+  --color-sunrise: #e8772e;
   --shadow-glow: none;
   --shadow-glow-lg: none;
   /* Animations → animate-fade-up, animate-awaken-pulse, animate-awaken-out */
@@ -117,7 +120,7 @@
 @utility glow-border {
   background:
     linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-    conic-gradient(from var(--border-angle), #4f7cff, #8b5cf6, #22d3ee, #4f7cff) border-box;
+    conic-gradient(from var(--border-angle), #2f5d46, #7fa68e, #e8772e, #2f5d46) border-box;
   border: 1.5px solid transparent;
   animation: border-spin 6s linear infinite;
 }
@@ -150,6 +153,12 @@
    ------------------------------------------------------------------ */
 html {
   scroll-behavior: smooth; /* nav links glide to sections */
+}
+
+/* Theme A: page titles use the warm serif (Fraunces) */
+h1 {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
 }
 
 body {
