@@ -31,7 +31,7 @@ test("starter week, repeated completion and undo", () => {
   assert.equal(read().current, 0);
   check(0);
   check(0);
-  assert.equal(read().week[0].earned, 5);
+  assert.equal(read().week[0].earned, 8); // the top task is worth the most
   assert.equal(read().current, 0);
   check(0, date, false);
   assert.equal(read().week[0].earned, 0);
@@ -101,7 +101,7 @@ test("a Bonus keeps its identity through reordering and never affects points or 
   assert.equal(read().current, 1);
   check(0, date, false);
   assert.equal(read().current, 0);
-  assert.equal(read().week[0].earned, 15);
+  assert.equal(read().week[0].earned, 12); // 20 minus the top task's 8
 });
 test("Saturday, rest Sunday, Monday", () => {
   const { read, complete, write, check } = setup();
@@ -121,6 +121,7 @@ test("Saturday, rest Sunday, Monday", () => {
 test("legacy totals and overflow survive cutover", () => {
   const { p, read, check } = setup();
   p.scoringFrom = tomorrow;
+  p.weightFrom = addDays(date, 2); // this test is about the earlier 5-point cutover
   p.rules[0].points = 9;
   check(0);
   p.days[tomorrow] = Array.from({ length: 6 }, (_, i) => ({
@@ -227,5 +228,47 @@ test("a new plan is empty and finishing your own short list keeps the streak", (
   assert.equal(read().current, 0);
   write({ kind: "check", date, id: second.id, done: true });
   assert.equal(read().current, 1);
-  assert.equal(read().week[0].earned, 10);
+  assert.equal(read().week[0].earned, 20); // two tasks: 12 + 8
+});
+test("points follow the order: 20 a day, split from hardest to lightest", () => {
+  const p = createPlan(date);
+  const write = (input: object) => apply(p, action.parse(input), date, 0, () => date);
+  const points = () => tasks(p, date).map((t) => t.points);
+  const expected = [[20], [12, 8], [10, 6, 4], [8, 6, 4, 2], [8, 6, 4, 2, 0]];
+  for (const [i, title] of ["A", "B", "C", "D", "Bonus"].entries()) {
+    write({ kind: "save", date, to: date, title, repeat: "once" });
+    assert.deepEqual(points(), expected[i]);
+  }
+  // Moving a task up makes it worth more; the day still totals 20
+  write({ kind: "order", date, id: tasks(p, date)[2].id, delta: -1 });
+  assert.deepEqual(tasks(p, date).map((t) => t.title + ":" + t.points), ["A:8", "C:6", "B:4", "D:2", "Bonus:0"]);
+  // Finishing every main task completes the day, whatever the number of tasks
+  for (const t of tasks(p, date)) if (t.points) write({ kind: "check", date, id: t.id, done: true });
+  assert.equal(snapshot(p, date, date, 0).week[0].earned, 20);
+  assert.equal(snapshot(p, date, date, 0).week[0].qualified, true);
+});
+test("existing plans switch to points by order from a date; earlier days keep 5 per task", () => {
+  const { p, read, check } = setup();
+  p.weightFrom = tomorrow;
+  check(0);
+  assert.deepEqual(tasks(p, date).map((t) => t.points), [5, 5, 5, 5]);
+  assert.deepEqual(tasks(p, tomorrow).map((t) => t.points), [8, 6, 4, 2]);
+  assert.equal(read(tomorrow).history[0].earned, 5);
+});
+test("one-time setup repeats Monday to Saturday, never on a busy day", () => {
+  const p = createPlan(date);
+  const write = (input: object, day = date) => apply(p, action.parse(input), day, 0, () => day);
+  assert.throws(() => action.parse({ kind: "setup", titles: [], daily: true }));
+  assert.throws(() => action.parse({ kind: "setup", titles: ["1", "2", "3", "4", "5"], daily: true }));
+  write({ kind: "setup", titles: ["DSA problem", "Backend", "English"], daily: true });
+  const sun = addDays(date, 6);
+  for (const d of [date, tomorrow, addDays(date, 5), addDays(date, 7)])
+    assert.deepEqual(tasks(p, d).map((t) => t.title + ":" + t.points), ["DSA problem:10", "Backend:6", "English:4"]);
+  assert.equal(snapshot(p, sun, sun, 0).week[6].total, 0); // Sunday stays free
+  assert.throws(() => write({ kind: "setup", titles: ["Again"], daily: true }), Conflict);
+  // Only today
+  const q = createPlan(date);
+  apply(q, action.parse({ kind: "setup", titles: ["Just today"], daily: false }), date, 0, () => date);
+  assert.deepEqual(tasks(q, date).map((t) => t.points), [20]);
+  assert.equal(tasks(q, tomorrow).length, 0);
 });

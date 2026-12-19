@@ -4,7 +4,9 @@ import { DURATIONS, formatTime } from "../lib/pomodoro";
 import { Bloom } from "./Bloom";
 import { PointsMeter } from "./Overview";
 
-const samples = ["Read 10 pages", "Finish one important thing", "Walk for 15 minutes", "Clean my desk"];
+// Hardest first: the top task earns the most (the real app splits 20 points the same way)
+const samples = ["Solve 10 practice questions", "Revise yesterday’s notes", "Watch one lesson", "Plan tomorrow"];
+const POINTS = [8, 6, 4, 2];
 const duration = DURATIONS.focus * 1000;
 
 // The public preview has no account, API, or storage. Reloading always starts a fresh sample day.
@@ -43,7 +45,11 @@ export default function TodayPreview() {
         <span>Sample tasks · Not saved</span>
       </div>
       <div className="daily" aria-live="polite">
-        <PointsMeter title="Today’s progress" earned={done.length * 5} target={20} />
+        <PointsMeter
+          title="Today’s progress"
+          earned={samples.reduce((n, t, i) => n + (done.includes(t) ? POINTS[i] : 0), 0)}
+          target={20}
+        />
         <p>{done.length} of 4 main tasks complete</p>
       </div>
       {next && (
@@ -65,7 +71,7 @@ export default function TodayPreview() {
         </div>
       )}
       <h3>Today’s tasks</h3>
-      {samples.map((task) => {
+      {samples.map((task, i) => {
         const checked = done.includes(task);
         return (
           <button
@@ -82,7 +88,7 @@ export default function TodayPreview() {
               <span>{checked && <Check />}</span>
             </span>
             <span className="taskname">{task}</span>
-            <span className="points">5 pts</span>
+            <span className="points">{POINTS[i]} pts</span>
           </button>
         );
       })}

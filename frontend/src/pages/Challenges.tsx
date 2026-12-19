@@ -65,7 +65,7 @@ export default function Challenges() {
   return (
     <AppShell>
       <div className="mb-6 animate-fade-up">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Challenges</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">Challenges</h1>
         <p className="mt-1 text-muted">Ready-made 7-day plans. Pick one and just follow it, day by day.</p>
       </div>
 

@@ -15,7 +15,7 @@ export default function Badges() {
   return (
     <AppShell>
       <div className="mb-6 animate-fade-up">
-        <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Badges</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">Badges</h1>
         {achievements && (
           <p className="mt-1 text-muted">
             <span className="font-semibold text-text">{unlockedCount}</span> / {achievements.length} unlocked

@@ -21,6 +21,8 @@ export const action = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("step"), text: fields.title }),
   z.object({ kind: z.literal("park"), text: fields.title }),
   z.object({ kind: z.literal("unpark"), id: z.string() }),
+  // One-time setup: up to four tasks, hardest first, that repeat Monday to Saturday (or just today)
+  z.object({ kind: z.literal("setup"), titles: z.array(fields.title).min(1).max(4), daily: z.boolean() }),
   z.object({ kind: z.enum(["pause", "resume", "stop", "skip", "reset"]) }),
 ]);
 type Task = { id: string; title: string; points: number; done: boolean };
@@ -40,6 +42,9 @@ export type Plan = {
   start: string;
   scoringFrom?: string;
   upgraded?: boolean;
+  // From this date points follow the order of the main tasks (WEIGHTS). Earlier days keep 5 per task.
+  weightFrom?: string;
+  reweighted?: boolean;
   rules: Rule[];
   days: Record<string, Task[]>;
   celebrated: string[];
@@ -54,6 +59,7 @@ export function createPlan(today: string): Plan {
     version: 0,
     start: today,
     scoringFrom: start,
+    weightFrom: start,
     rules: [], // everyone adds their own tasks
     days: {},
     celebrated: [],
@@ -78,16 +84,22 @@ function rawTasks(p: Plan, date: string): Task[] {
       .map(({ id, title, points }) => ({ id, title, points, done: false }))
   );
 }
+// Every day is worth 20 points, split by order: the top task is the hardest, so it earns the most.
+// 1 task = 20 · 2 = 12+8 · 3 = 10+6+4 · 4 = 8+6+4+2. A fifth task is the Bonus (0 points).
+export const WEIGHTS = [[20], [12, 8], [10, 6, 4], [8, 6, 4, 2]];
 // Old rows keep their original rewards. Derive scores without rewriting the stored task definitions.
 // Materializing an edited day also pins its bonus identity, even if the user reorders it.
+// Stored points only mark main (> 0) or Bonus (0); the score comes from the position.
 export function tasks(p: Plan, date: string): Task[] {
   const rows = rawTasks(p, date);
   if (!p.scoringFrom || date < p.scoringFrom) return rows;
-  let slots = 4;
+  const weights = p.weightFrom && date >= p.weightFrom ? WEIGHTS[Math.min(4, rows.filter((t) => t.points > 0).length) - 1] : null;
+  let slot = 0;
   return rows.map((t) => {
-    const main = t.points > 0 && slots > 0;
-    if (main) slots--;
-    return { ...t, points: main ? 5 : 0 };
+    const main = t.points > 0 && slot < 4;
+    const points = main ? (weights ? weights[slot] : 5) : 0;
+    if (main) slot++;
+    return { ...t, points };
   });
 }
 const capacityMessage =
@@ -181,6 +193,7 @@ export function snapshot(p: Plan, today: string, anchor: string, now: number) {
   return {
     today,
     transition: p.scoringFrom === today && !!p.upgraded,
+    reweighted: p.weightFrom === today && !!p.reweighted,
     week,
     history,
     current: run,
@@ -270,6 +283,24 @@ function mutate(p: Plan, a: z.infer<typeof action>, today: string, now: number, 
   }
   if (a.kind === "unpark") {
     p.later = (p.later ?? []).filter((x) => x.id !== a.id);
+    return false;
+  }
+  if (a.kind === "setup") {
+    // Only for an empty day, so it never mixes with an existing plan
+    ensure(!tasks(p, today).length, "Your day already has tasks. Add more with Add task.");
+    const items = a.titles.map((title) => ({ id: randomUUID(), title, points: 5, done: false }));
+    if (!a.daily) {
+      p.days[today] = items;
+      return false;
+    }
+    for (const t of items) {
+      // Monday to Saturday: Sunday stays a rest day, even when you set up on a Sunday
+      p.rules.push({ id: t.id, title: t.title, points: 5, start: today, repeat: "daily", workdays: true });
+      for (const key of Object.keys(p.days))
+        if (key > today && !sunday(key)) p.days[key].push({ ...t, done: false });
+    }
+    if (!sunday(today)) p.days[today] = items.map((t) => ({ ...t }));
+    validateSeries(p, today, "daily");
     return false;
   }
   if (a.kind === "reset" || a.kind === "skip") {
@@ -372,7 +403,7 @@ function mutate(p: Plan, a: z.infer<typeof action>, today: string, now: number, 
       const points = sameDay ? t.points : t?.points === 0 ? 0 : dest.filter((x) => x.points > 0).length >= 4 ? 0 : 5;
       ensure(
         a.points === undefined || a.points === (sunday(a.to) ? 0 : points),
-        "Scores are automatic. Main tasks earn 5 points and Bonus tasks earn none.",
+        "Scores are automatic: the order of your tasks sets their points. Bonus tasks earn none.",
       );
       const next = { id, title: a.title, points, done: t?.done ?? false };
       if (!sameDay) checkCapacity([...dest, next]);

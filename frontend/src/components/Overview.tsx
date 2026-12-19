@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronLeft, ChevronRight, Flame } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { usePlan, dateOf, label, shift, total, weeklyTotal, type Day } from "../context/Planner";
 
 export function Meter({ title, days, weekly }: { title: string; days: Day[]; weekly?: boolean }) {
@@ -160,8 +160,7 @@ export function Streak() {
   return (
     <div className="streakWrap" ref={root}>
       <button className="flame" aria-expanded={open} aria-controls="streakDetails" onClick={() => set(!open)}>
-        <Flame fill="#ff9636" />
-        {current}-day streak
+        {current ? "Day " + current + " of rising" : "Day 1 starts today"}
       </button>
       {open && (
         <section id="streakDetails" className="streakDetails paper" aria-label="Streak details">

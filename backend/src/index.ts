@@ -12,6 +12,7 @@ import statsRoutes from "./routes/stats";
 import achievementRoutes from "./routes/achievements";
 import progressRoutes from "./routes/progress";
 import challengeRoutes from "./routes/challenges";
+import { removeOldGuests } from "./guest";
 
 const app = express();
 const PORT = Number(process.env.PORT) || 4000;
@@ -41,6 +42,16 @@ const authLimiter = rateLimit({
   message: { error: "Too many attempts. Try again in a few minutes." },
 });
 
+// "Try it now" creates a guest account, so limit it per IP too. Its own counter:
+// a classroom on one Wi-Fi can still try it without blocking each other's logins.
+const guestLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many tries. Please wait a few minutes." },
+});
+
 /* ---------- Routes ---------- */
 
 // Quick check that the server is alive: open http://localhost:4000/api/health
@@ -53,6 +64,8 @@ app.use("/api/auth/register", authLimiter);
 app.use("/api/auth/forgot-password", authLimiter);
 app.use("/api/auth/reset-password", authLimiter);
 app.use("/api/auth/account", authLimiter); // password check → also limit guessing
+app.use("/api/auth/claim", authLimiter);
+app.use("/api/auth/guest", guestLimiter);
 app.use("/api/auth", authRoutes);
 app.use("/api/planner", plannerRoutes);
 app.use("/api/profile", profileRoutes);
@@ -78,3 +91,8 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 app.listen(PORT, () => {
   console.log(`✅ Solo Rise API running on http://localhost:${PORT}`);
 });
+
+// Remove unsaved guest accounts whose 30-day login has expired: now, then every 6 hours
+const cleanGuests = () => removeOldGuests().catch((e) => console.error("Guest cleanup failed:", e));
+void cleanGuests();
+setInterval(cleanGuests, 6 * 60 * 60 * 1000).unref();

@@ -29,10 +29,15 @@ async function handle(req: import("express").Request, res: import("express").Res
         dayAt = (ms: number) => todayFor(req, new Date(ms)),
         today = dayAt(now);
       const plan = row?.state ?? createPlan(today);
-      const upgrading = !plan.scoringFrom;
-      if (upgrading) {
+      const upgrading = !plan.scoringFrom || !plan.weightFrom;
+      if (!plan.scoringFrom) {
         plan.scoringFrom = today;
         plan.upgraded = true;
+      }
+      // Points by order start today for existing plans. Earlier days keep their scores.
+      if (!plan.weightFrom) {
+        plan.weightFrom = today;
+        plan.reweighted = plan.rules.length > 0 || Object.keys(plan.days).length > 0;
       }
       const expired = settle(plan, now, dayAt);
       let celebrate = false;

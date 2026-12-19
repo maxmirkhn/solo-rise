@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { isGuest } from "../lib/api";
 import Button from "./Button";
 import Card from "./Card";
 
@@ -45,10 +46,11 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
 
 export const OnboardingRoute = ProtectedRoute;
 
+// Log in / Sign up pages. A guest may open them too: Sign up then saves the guest's progress.
 export function GuestRoute({ children }: { children: ReactNode }) {
   const { user, loading, offline, loggedOut } = useAuth();
   if (loading) return <FullScreenLoader />;
-  if (user) return <Navigate to="/dashboard" replace />;
+  if (user && !isGuest(user)) return <Navigate to="/dashboard" replace />;
   if (offline && !loggedOut) return <ServerUnreachable />;
   return <>{children}</>;
 }

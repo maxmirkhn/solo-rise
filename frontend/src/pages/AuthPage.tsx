@@ -10,6 +10,7 @@ import Input from "../components/Input";
 import Logo from "../components/Logo";
 import PasswordStrength from "../components/PasswordStrength";
 import { useAuth } from "../context/AuthContext";
+import { isGuest } from "../lib/api";
 
 type Mode = "login" | "signup";
 
@@ -35,9 +36,19 @@ const copy = {
   },
 };
 
+// A guest on the Sign up page saves their progress instead of making a new, empty account
+const save = {
+  ...copy.signup,
+  title: "Save your progress",
+  subtitle: "Add your email and a password. Your tasks, rounds and streak stay.",
+  button: "Save my progress",
+  busy: "Saving…",
+};
+
 export default function AuthPage({ mode }: { mode: Mode }) {
-  const { login, signup } = useAuth();
-  const text = copy[mode];
+  const { user, login, signup, saveProgress } = useAuth();
+  const guest = isGuest(user);
+  const text = guest && mode === "signup" ? save : copy[mode];
 
   // Form state
   const [email, setEmail] = useState("");
@@ -61,6 +72,7 @@ export default function AuthPage({ mode }: { mode: Mode }) {
     setBusy(true);
     try {
       if (mode === "login") await login(email, password);
+      else if (guest) await saveProgress(email, password);
       else await signup(email, password);
       // Success: no need to navigate — GuestRoute redirects to /dashboard automatically
     } catch (err) {
@@ -80,8 +92,15 @@ export default function AuthPage({ mode }: { mode: Mode }) {
       </div>
 
       <Card className="relative w-full max-w-md animate-fade-up p-6 shadow-glow sm:p-8">
-        <h1 className="text-2xl font-extrabold tracking-tight">{text.title}</h1>
+        <h1 className="text-2xl font-bold">{text.title}</h1>
         <p className="mt-1 text-sm text-muted">{text.subtitle}</p>
+        {guest && mode === "login" && (
+          <p className="mt-4 rounded-xl bg-surface-2 px-4 py-3 text-sm text-muted">
+            You’re using Solo Rise as a guest. Logging in to another account leaves this guest progress behind. To
+            keep it, <Link className="font-semibold text-primary underline" to="/signup">save your progress</Link>{" "}
+            instead.
+          </p>
+        )}
 
         {/* Server error box */}
         {serverError && (
@@ -147,6 +166,13 @@ export default function AuthPage({ mode }: { mode: Mode }) {
             {text.switchLink}
           </Link>
         </p>
+        {guest && (
+          <p className="mt-3 text-center text-sm">
+            <Link to="/dashboard" className="font-semibold text-muted hover:text-text hover:underline">
+              Back to my plan
+            </Link>
+          </p>
+        )}
         {mode === "signup" && (
           <p className="mt-3 text-center text-xs text-muted">
             By creating an account you agree to our{" "}

@@ -116,7 +116,7 @@ export default function Onboarding() {
       <Card className="relative mt-6 w-full max-w-lg p-6 shadow-glow sm:p-8">
         {/* key={step} replays the fade-up animation on every step */}
         <div key={step} className="animate-fade-up">
-          <h1 className="text-2xl font-extrabold tracking-tight">{STEPS[step].title}</h1>
+          <h1 className="text-2xl font-bold">{STEPS[step].title}</h1>
           <p className="mt-1 text-sm text-muted">{STEPS[step].subtitle}</p>
 
           {serverError && (

@@ -8,6 +8,7 @@ import { DURATIONS, LONG_BREAK, ROUNDS, formatTime, useCountdown } from "../lib/
 import { Bloom } from "./Bloom";
 import { Modal } from "./Modal";
 import StuckHelp from "./StuckHelp";
+import ShareProgress from "./ShareProgress";
 
 export default function Pomodoro() {
   const { data, send, busy } = usePlan();
@@ -19,7 +20,7 @@ export default function Pomodoro() {
 
   const t = data.timer;
   const today = data.week.find((d) => d.date === data.today);
-  // Unfinished tasks, main tasks before the bonus
+  // Unfinished tasks, hardest (most points) first: attack the hardest thing first
   const open = (today?.tasks ?? []).filter((x) => !x.done).sort((a, b) => b.points - a.points);
   const next: Task | undefined = open.find((x) => x.id === (t?.id ?? picked)) ?? open[0];
 
@@ -38,19 +39,21 @@ export default function Pomodoro() {
       return (
         <section className="pomo" aria-label="Focus">
           <small>All done</small>
-          <h2>You finished today’s tasks</h2>
-          <p>Close the laptop and rest. Tomorrow’s plan is ready.</p>
+          <h2>Done for today. Close the laptop.</h2>
+          <p>Tomorrow’s plan is ready.</p>
         </section>
       );
     }
     return (
       <section className="pomo" aria-label="Focus">
-        <small>{next.points ? "Do this now" : "Optional bonus"}</small>
+        <small>{next.points ? "Hardest first. Start here." : "Optional bonus"}</small>
+        <Bloom progress={1} still />
+        <b className="clock">{formatTime(minutes * 60)}</b>
         <h2>{next.title}</h2>
-        <p>Only this. Put your phone out of reach and start.</p>
+        <p>{next.points ? next.points + " points · " : ""}Phone in another room</p>
         <button className="growButton big" disabled={busy} onClick={() => startRound(minutes * 60)}>
           <Play />
-          Start {minutes} minutes
+          Just {minutes} minutes
         </button>
         <button className="plainLink" onClick={() => setPopup("change")}>
           Change task or time
@@ -136,8 +139,8 @@ export default function Pomodoro() {
       ) : over ? (
         <p>
           {today?.active && (!data.comeback || data.comeback.done)
-            ? "Good work. Your streak is safe today. Take your break."
-            : "Good work. Take your break before you continue."}
+            ? "You showed up. That’s the win. Your streak is safe today."
+            : "You showed up. That’s the win. Take your break."}
         </p>
       ) : (
         t.step && <p className="step">Right now: {t.step}</p>
@@ -176,13 +179,15 @@ export default function Pomodoro() {
           <>
             <button className="primary" onClick={() => setPopup("stuck")}>
               <CircleHelp />
-              I’m stuck
+              Feels hard? Make it smaller.
             </button>
             {markDone}
           </>
         )}
         {stop}
       </div>
+      {/* A finished round is a good moment to share */}
+      {over && !t.rest && <ShareProgress variant="link" />}
       {popup === "stuck" && !t.rest && <StuckHelp title={t.title} left={left} close={() => setPopup(undefined)} />}
     </section>
   );

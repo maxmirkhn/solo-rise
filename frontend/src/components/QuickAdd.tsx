@@ -1,4 +1,5 @@
 // The simplest way to add a task for today: type it, press Add.
+// An empty day shows PlanSetup instead (the one-time daily plan).
 // Dates, weekly repeats and editing stay in the full day and the Weekly Planner.
 import { useRef, useState, type FormEvent } from "react";
 import { Plus } from "lucide-react";
@@ -10,8 +11,7 @@ export default function QuickAdd() {
   const [daily, setDaily] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const day = data?.week.find((d) => d.date === data.today);
-  if (!data || !day || day.rest || day.tasks.length >= 5) return null;
-  const empty = !day.tasks.length;
+  if (!data || !day || day.rest || !day.tasks.length || day.tasks.length >= 5) return null;
 
   async function add(e: FormEvent) {
     e.preventDefault();
@@ -25,18 +25,12 @@ export default function QuickAdd() {
   }
 
   return (
-    <form className={"quickAdd " + (empty ? "first" : "")} onSubmit={add}>
-      {empty && (
-        <>
-          <h2>What do you want to do today?</h2>
-          <p>Add one small task. You can add more later.</p>
-        </>
-      )}
+    <form className="quickAdd" onSubmit={add}>
       <div className="quickRow">
         <input
           ref={input}
           aria-label="New task"
-          placeholder={empty ? "e.g. Read 10 pages" : "Add another task"}
+          placeholder="Add another task"
           maxLength={160}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -46,7 +40,7 @@ export default function QuickAdd() {
           Add
         </button>
       </div>
-      {(empty || title) && (
+      {title && (
         <label>
           <input type="checkbox" checked={daily} onChange={(e) => setDaily(e.target.checked)} />
           Repeat every day

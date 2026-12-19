@@ -3,12 +3,14 @@ import Comeback from "../components/Comeback";
 import ForLater from "../components/ForLater";
 import Pomodoro from "../components/Pomodoro";
 import QuickAdd from "../components/QuickAdd";
+import PlanSetup from "../components/PlanSetup";
 import AppShell from "../components/AppShell";
 import { useAuth } from "../context/AuthContext";
 import { label, usePlan, weeklyTotal } from "../context/Planner";
-import { greetingFor } from "../lib/game";
+import { nameOf } from "../lib/api";
 import { Meter, Week, Streak } from "../components/Overview";
 import Tasks from "../components/Tasks";
+import ShareProgress from "../components/ShareProgress";
 import { CalendarDays, ArrowUpRight, ChevronDown, ChevronUp } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -16,7 +18,7 @@ export default function Dashboard() {
   const { user } = useAuth(),
     { data } = usePlan();
   const day = data?.week.find((d) => d.date === data.today);
-  const name = user?.profile?.displayName || user?.email.split("@")[0];
+  const name = nameOf(user);
   const week = weeklyTotal(data?.week ?? []);
   // Start with one task on screen. Everything else is one tap away.
   const [full, setFull] = useState(false);
@@ -28,19 +30,27 @@ export default function Dashboard() {
           <header className="line greeting">
             <div>
               <h1>
-                {greetingFor().text}, <span className="profileName">{name}</span>
+                One thing today, <span className="profileName">{name}</span>.
               </h1>
               <p>
                 <CalendarDays />
                 {label(day.date, { weekday: "long" })}, {label(day.date, { day: "numeric", month: "long" })}
               </p>
             </div>
-            <Streak />
+            <div className="headerTools">
+              <ShareProgress />
+              <Streak />
+            </div>
           </header>
           <Comeback />
           {!day.rest || data.timer ? <Pomodoro /> : null}
           {/* Nothing to add while a timer runs: one thing at a time */}
-          {!data.timer && <QuickAdd />}
+          {!data.timer && (
+            <>
+              <PlanSetup />
+              <QuickAdd />
+            </>
+          )}
           {!day.rest && day.total > 0 && (
             <button className="fullDay" aria-expanded={full} onClick={() => setFull(!full)}>
               {full ? "Hide my full day" : "See my full day"}
@@ -69,10 +79,10 @@ export default function Dashboard() {
                   </>
                 )}
               </section>
-              {data.transition && (
+              {(data.transition || data.reweighted) && (
                 <p className="planNote">
-                  From today, four main tasks earn 5 points each. Extra tasks stay on your list without points. Earlier
-                  scores are unchanged.
+                  From today, your tasks share 20 points by order: the top task is the hardest and earns the most. Move a
+                  task up to make it worth more. Earlier scores are unchanged.
                 </p>
               )}
               <Tasks day={day} key={day.date} />

@@ -4,14 +4,14 @@ import { Link } from "react-router-dom";
 import Logo from "../components/Logo";
 
 const CONTACT_EMAIL = "privacy@example.com"; // ← CHANGE THIS to your real contact email
-const LAST_UPDATED = "December 2, 2026";
+const LAST_UPDATED = "December 19, 2026";
 
 export default function Privacy() {
   return (
     <div className="mx-auto max-w-2xl px-4 pt-[calc(2rem+var(--safe-top))] pb-[calc(4rem+var(--safe-bottom))] sm:px-6">
       <Logo />
 
-      <h1 className="mt-10 text-3xl font-extrabold tracking-tight">Privacy Policy</h1>
+      <h1 className="mt-10 text-3xl font-bold">Privacy Policy</h1>
       <p className="mt-2 text-sm text-muted">Last updated: {LAST_UPDATED}</p>
 
       {/* "prose-like" spacing for the text below */}
@@ -33,6 +33,10 @@ export default function Privacy() {
             <li>Your planner tasks, schedules, points, streak history and focus time.</li>
             <li>Your <b className="text-text">quests and history</b> — which quests you completed and when, to calculate XP, stats, streaks and badges.</li>
             <li>Your <b className="text-text">timezone</b> — sent by your device so quests reset at your midnight. It isn't stored.</li>
+            <li>
+              <b className="text-text">Trying as a guest</b> (“Try it now”) keeps the same planner data without an email. If
+              you don’t save your progress, the guest account and all its data are deleted automatically after 30 days.
+            </li>
           </ul>
         </section>
 
