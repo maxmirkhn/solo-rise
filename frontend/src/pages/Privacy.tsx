@@ -1,10 +1,10 @@
 // Privacy Policy (/privacy) — public page. Required by Google Play for apps with accounts.
-// Plain language on purpose. Change CONTACT_EMAIL below to your own address before publishing.
+// Plain language on purpose. The contact email is in lib/contact.ts.
 import { Link } from "react-router-dom";
 import Logo from "../components/Logo";
+import { CONTACT_EMAIL } from "../lib/contact";
 
-const CONTACT_EMAIL = "privacy@example.com"; // ← CHANGE THIS to your real contact email
-const LAST_UPDATED = "December 19, 2026";
+const LAST_UPDATED = "December 22, 2026";
 
 export default function Privacy() {
   return (
@@ -19,7 +19,7 @@ export default function Privacy() {
         <section>
           <h2>The short version</h2>
           <p>
-            Solo Rise only keeps what it needs to run your habit game. We don't sell your data, we don't show ads, and
+            Solo Rise only keeps what it needs to plan your day and track your progress. We don't sell your data, we don't show ads, and
             you can delete your account and everything in it at any time.
           </p>
         </section>
@@ -29,8 +29,8 @@ export default function Privacy() {
           <ul>
             <li>Your <b className="text-text">email address</b> — to log in and to send password reset emails.</li>
             <li>Your <b className="text-text">password</b> — only as a secure one-way hash. Nobody can read it, including us.</li>
-            <li>Your <b className="text-text">hero profile</b> — name, username, avatar, level and XP.</li>
-            <li>Your planner tasks, schedules, points, streak history and focus time.</li>
+            <li>Your <b className="text-text">profile</b> — name, username, avatar, level and XP.</li>
+            <li>Your planner tasks, schedules, points, streak history, focus time and the notes you save “for later”.</li>
             <li>Your <b className="text-text">quests and history</b> — which quests you completed and when, to calculate XP, stats, streaks and badges.</li>
             <li>Your <b className="text-text">timezone</b> — sent by your device so quests reset at your midnight. It isn't stored.</li>
             <li>
@@ -53,16 +53,21 @@ export default function Privacy() {
           <h2>Who handles the data</h2>
           <p>
             Your data is stored with our hosting providers: Neon (database), Render (server) and Vercel (website). Password
-            reset emails are sent through Resend. They only process data to run Solo Rise for us.
+            reset emails are sent through Resend. They only process data to run Solo Rise for us. Fonts are loaded from Google
+            Fonts, so Google receives your device’s IP address when a page loads. All data travels over an encrypted (HTTPS)
+            connection.
           </p>
         </section>
 
         <section>
           <h2>Delete your account</h2>
           <p>
-            In the app, open your profile (tap your avatar) → <b className="text-text">Account</b> →{" "}
-            <b className="text-text">Delete account</b>. This permanently deletes your account, profile, quests, history and
-            badges right away. You can also email us to ask for deletion.
+            Open <b className="text-text">Profile</b> → <b className="text-text">Delete my account</b>. This permanently deletes
+            your account, profile, plans, quests, history and badges right away.{" "}
+            <Link to="/delete-account" className="font-semibold text-primary hover:underline">
+              See the steps
+            </Link>
+            . You can also email us to ask for deletion.
           </p>
         </section>
 

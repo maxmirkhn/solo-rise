@@ -7,8 +7,8 @@ export default defineConfig({
   preset: {
     ...minimal2023Preset,
     // Our icon already has its own dark background, so no extra padding/colour needed
-    maskable: { ...minimal2023Preset.maskable, resizeOptions: { background: "#05060f" } },
-    apple: { ...minimal2023Preset.apple, resizeOptions: { background: "#05060f" } },
+    maskable: { ...minimal2023Preset.maskable, resizeOptions: { background: "#2f5d46" } },
+    apple: { ...minimal2023Preset.apple, resizeOptions: { background: "#2f5d46" } },
   },
   images: ["public/icon.svg"],
 });

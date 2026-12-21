@@ -21,6 +21,7 @@ import Weekly from "./pages/Weekly";
 //   /account     Account + delete (logged in)
 //   /forgot-password, /reset-password  Forgot password flow
 //   /privacy     Privacy Policy   (everyone)
+//   /delete-account  how to delete an account (everyone, needed for Google Play)
 //   anything else → back to /
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
@@ -38,6 +39,7 @@ import Progress from "./pages/Progress";
 import Account from "./pages/Account";
 import Privacy from "./pages/Privacy";
 import { ForgotPassword, ResetPassword } from "./pages/PasswordReset";
+import DeleteAccount from "./pages/DeleteAccount";
 
 export default function App() {
   return (
@@ -74,6 +76,7 @@ export default function App() {
             {/* Public: the email link must work even if you are logged in on this device */}
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/delete-account" element={<DeleteAccount />} />
             <Route
               path="/onboarding"
               element={

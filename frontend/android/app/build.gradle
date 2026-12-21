@@ -1,5 +1,11 @@
 apply plugin: 'com.android.application'
 
+// Upload key for the Play Store. It lives OUTSIDE the project so it can't be committed:
+// solo-rise-keys/keystore.properties next to the project folder. Without it, debug builds still work.
+def keyProps = new Properties()
+def keyFile = rootProject.file("../../../solo-rise-keys/keystore.properties")
+if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
+
 android {
     namespace = "com.solorise.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -16,8 +22,19 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (keyFile.exists()) {
+            release {
+                storeFile new File(keyFile.parentFile, keyProps['storeFile'])
+                storePassword keyProps['storePassword']
+                keyAlias keyProps['keyAlias']
+                keyPassword keyProps['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            if (keyFile.exists()) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
