@@ -19,8 +19,8 @@ export default defineConfig(({ mode }) => ({
         name: "Solo Rise",
         short_name: "Solo Rise",
         description: "Plan your week, focus on a task and track your progress.",
-        theme_color: "#fafaf8",
-        background_color: "#fafaf8", // splash screen color while the app opens
+        theme_color: "#f6f3ea",
+        background_color: "#f6f3ea", // splash screen color while the app opens
         display: "standalone", // no browser bar — looks like a real app
         start_url: "/dashboard",
         icons: [

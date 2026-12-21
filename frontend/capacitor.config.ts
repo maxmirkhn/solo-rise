@@ -6,8 +6,11 @@ const config: CapacitorConfig = {
   appId: "com.solorise.app", // unique id on the Play Store — can't be changed after publishing
   appName: "Solo Rise",
   webDir: "dist",
+  plugins: {
+    SystemBars: { style: "LIGHT" }, // dark clock/battery icons: the app is always light, even when the phone is in dark mode
+  },
   android: {
-    backgroundColor: "#05060f", // shown while the app loads (no white flash)
+    backgroundColor: "#f6f3ea", // shown while the app loads (no white flash)
   },
 };
 

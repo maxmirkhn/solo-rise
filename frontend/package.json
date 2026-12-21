@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "build:app": "tsc --noEmit && vite build --mode app",
     "android": "npm run build:app && npx cap sync android",
-    "icons": "pwa-assets-generator && capacitor-assets generate --android --iconBackgroundColor #05060f --iconBackgroundColorDark #05060f --splashBackgroundColor #05060f --splashBackgroundColorDark #05060f"
+    "icons": "pwa-assets-generator && capacitor-assets generate --android --iconBackgroundColor #2f5d46 --iconBackgroundColorDark #2f5d46 --splashBackgroundColor #f6f3ea --splashBackgroundColorDark #f6f3ea"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

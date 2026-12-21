@@ -109,7 +109,7 @@ export default function Account() {
         <Card className="border-danger/40">
           <p className="font-bold">{guest ? "Delete guest data" : "Delete account"}</p>
           <p className="mt-1 text-sm text-muted">
-            Permanently deletes your hero, quests, history, stats and badges. This can't be undone.
+            Permanently deletes your profile, plans, tasks, streak, history and badges. This can't be undone.
           </p>
 
           {!deleteOpen ? (
