@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import { Calendar, Meter, Streak } from "../components/Overview";
 import { usePlan, label, total, weeklyTotal, type Day } from "../context/Planner";
@@ -84,9 +83,6 @@ export default function Review() {
             <Calendar />
             <p className="sub">Green · complete &nbsp; Indigo · partial</p>
           </div>
-          <Link className="soft" to="/xp">
-            View quest XP &amp; history →
-          </Link>
         </>
       )}
     </AppShell>

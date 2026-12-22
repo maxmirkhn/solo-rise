@@ -1,4 +1,4 @@
-import { ChartNoAxesColumn, ChevronRight, Flag, ListChecks, Pencil, Trophy, UserRound } from "lucide-react";
+import { ChevronRight, Pencil } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import AppShell from "../components/AppShell";
@@ -56,22 +56,7 @@ export default function Account() {
 
         <Card className="mt-3 p-2">
           <Link className="menuitem" to="/onboarding">
-            <Pencil /> Edit name &amp; avatar <ChevronRight className="ml-auto" />
-          </Link>
-          <Link className="menuitem" to="/quests">
-            <ListChecks /> Quests <ChevronRight className="ml-auto" />
-          </Link>
-          <Link className="menuitem" to="/challenges">
-            <Flag /> 7-day challenges <ChevronRight className="ml-auto" />
-          </Link>
-          <Link className="menuitem" to="/stats">
-            <ChartNoAxesColumn /> Quest stats <ChevronRight className="ml-auto" />
-          </Link>
-          <Link className="menuitem" to="/badges">
-            <Trophy /> Badges <ChevronRight className="ml-auto" />
-          </Link>
-          <Link className="menuitem" to="/hero">
-            <UserRound /> Avatar &amp; XP <ChevronRight className="ml-auto" />
+            <Pencil /> Edit your name <ChevronRight className="ml-auto" />
           </Link>
         </Card>
       </section>

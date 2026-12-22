@@ -882,13 +882,6 @@ dialog::backdrop {
     padding: 0;
     position: relative;
   }
-  .navigation a:nth-child(2) span {
-    font-size: 0;
-  }
-  .navigation a:nth-child(2) span:after {
-    content: "Planner";
-    font-size: 11px;
-  }
   .navigation i {
     position: absolute;
     top: 6px;
@@ -1607,26 +1600,55 @@ dialog::backdrop {
   width: 124px;
   height: 124px;
 }
-/* Time choices shown on the Focus card */
-.pomo .pomoTime {
+/* Time choices: three presets and a custom box in one row */
+.timeChoices {
   width: 100%;
-  max-width: 360px;
-  gap: 10px;
-  text-align: left;
+  max-width: 400px;
+  gap: 8px;
 }
-.pomo .pomoTime .choices button {
-  padding: 9px 3px;
+.timeChoices button,
+.timeChoices input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 42px;
+  padding: 0 4px;
   font-size: 14px;
+  text-align: center;
+  border: 1px solid #dcd5c5;
+  border-radius: 10px;
+  background: white;
 }
-.pomo .pomoTime .choices button[aria-pressed="true"] {
+.timeChoices button[aria-pressed="true"],
+.timeChoices input.picked {
   background: #34684f;
   border-color: #34684f;
   color: #fff;
   font-weight: 600;
 }
-.pomo .pomoTime label {
-  font-size: 13px;
-  color: #4d6658;
+.timeChoices input.picked::placeholder {
+  color: #dcebdd;
+}
+/* Focus page: compact card that fits on one screen */
+.pomoCompact {
+  gap: 10px;
+  margin: 16px 0;
+  padding: 24px 20px;
+}
+.pomoCompact .bloom {
+  width: 80px;
+  height: 80px;
+}
+.pomoCompact .clock {
+  font-size: clamp(44px, 8vw, 60px);
+}
+.pomoCompact > h2 {
+  font-size: clamp(20px, 3vw, 24px);
+}
+.pomoCompact > p {
+  font-size: 14px;
+}
+.pomoCompact .growButton.big {
+  margin-top: 4px;
 }
 .pomo .clock {
   font-size: clamp(52px, 12vw, 76px);
@@ -2081,4 +2103,538 @@ dialog::backdrop {
     width: 100%;
     justify-content: flex-end;
   }
+}
+
+/* ---------- Challenges page (Challenges.tsx): three poster cards ---------- */
+.chGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.chPoster {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 300px;
+  padding: 26px 24px 22px;
+  text-align: left;
+  color: white;
+  background: var(--bg);
+  border-radius: 24px;
+  box-shadow: 0 14px 34px -18px #0f1f17b0;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s;
+}
+.chPoster::after {
+  /* soft light in the top corner */
+  content: "";
+  position: absolute;
+  inset: -40% -40% auto auto;
+  width: 80%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff2e, transparent 65%);
+  pointer-events: none;
+}
+.chPoster:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 24px 44px -20px #0f1f17c0;
+}
+.chMark {
+  position: absolute;
+  right: -6px;
+  bottom: 44px;
+  font-size: 110px;
+  line-height: 1;
+  opacity: 0.16;
+  filter: grayscale(0.3);
+  transform: rotate(-10deg);
+  pointer-events: none;
+}
+.chPoster small {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffffffa8;
+}
+.chPoster strong {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+}
+.chLine {
+  position: relative;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #ffffffd0;
+}
+.chFoot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffffb8;
+}
+.chStreak {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 99px;
+  background: #ffffff24;
+  color: white;
+}
+.chStreak svg {
+  width: 14px;
+  height: 14px;
+}
+.chGo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: white;
+  color: #1e2a23;
+  transition: transform 0.25s;
+}
+.chGo svg {
+  width: 18px;
+  height: 18px;
+}
+.chPoster:hover .chGo {
+  transform: translateX(3px);
+}
+
+/* The open card */
+dialog:has(.pc) {
+  width: min(500px, calc(100% - 24px));
+  padding: 0;
+  overflow-x: hidden;
+}
+.sheet:has(.pc) {
+  padding: 0;
+}
+.sheet:has(.pc) .dismiss {
+  z-index: 2;
+  color: white;
+  background: #ffffff26;
+  border-radius: 50%;
+}
+.pc header {
+  position: relative;
+  overflow: hidden;
+  padding: 34px 26px 28px;
+  color: white;
+  background: var(--bg);
+}
+.pc header .chMark {
+  bottom: -14px;
+  right: 8px;
+  font-size: 96px;
+}
+.sheet .pc h2 {
+  position: relative;
+  margin: 0;
+  padding-right: 30px;
+  font-family: var(--font-display);
+  font-size: clamp(25px, 5vw, 30px);
+  font-weight: 600;
+  line-height: 1.15;
+}
+.pcBody {
+  display: grid;
+  gap: 16px;
+  padding: 22px 26px 26px;
+}
+.pcTruth {
+  font-size: 16px;
+  line-height: 1.6;
+  color: #33403a;
+}
+.pcRule {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--accent) 9%, white);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, white);
+}
+.pcRule small,
+.pcStuck small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.pcRule p {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.pcSteps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pcSteps li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 7px;
+  border-radius: 99px;
+  background: #f4f1ea;
+  font-size: 13px;
+  font-weight: 600;
+  color: #33403a;
+}
+.pcSteps span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: white;
+  font-size: 11px;
+}
+.pc blockquote {
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.pc cite {
+  display: block;
+  margin-top: 6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--dim);
+}
+.pc cite::before {
+  content: "— ";
+}
+.pcStuck {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.pcStuck small {
+  margin-bottom: 4px;
+  color: var(--dim);
+}
+.pcPledge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  color: white;
+  background: var(--bg);
+  box-shadow: 0 10px 24px -12px var(--accent);
+  transition: transform 0.15s;
+}
+.pcPledge:active {
+  transform: scale(0.97);
+}
+.pcPledge svg {
+  width: 20px;
+  height: 20px;
+}
+.pcPledge.done {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, white);
+  box-shadow: none;
+}
+.pcPledge.done svg {
+  animation: pop-in 0.3s;
+}
+.pcAfter {
+  margin-top: -6px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--dim);
+}
+.pcLink {
+  justify-self: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* ---------- Brain warm-up (BrainWarmup.tsx) ---------- */
+.warmupLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.warmupLink svg {
+  width: 16px;
+  height: 16px;
+}
+.warmup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.sheet .warmup h2 {
+  padding: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+}
+.wuKicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #34684f;
+}
+.wuText {
+  max-width: 320px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.wuBest {
+  font-weight: 700;
+  color: var(--ink);
+}
+.wuScore {
+  font-family: var(--font-display);
+  font-size: 84px;
+  line-height: 1;
+  color: #34684f;
+}
+.wuBar {
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: var(--ring);
+  overflow: hidden;
+}
+.wuBar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #34684f;
+  transition: width 0.2s linear;
+}
+.wuTop {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.wuQuestion {
+  margin: 14px 0 4px;
+  font-size: clamp(40px, 10vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  transition: color 0.15s, transform 0.15s;
+}
+.wuQuestion.right {
+  color: #19835f;
+  transform: scale(1.05);
+}
+.wuQuestion.wrong {
+  color: #c2410c;
+  animation: wu-shake 0.25s;
+}
+@keyframes wu-shake {
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.warmup form {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.wuInput {
+  width: 160px;
+  height: 60px;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  border: 2px solid #cfdccf;
+  border-radius: 16px;
+  background: white;
+}
+.wuInput:focus {
+  outline: none;
+  border-color: #34684f;
+  box-shadow: 0 0 0 4px #34684f22;
+}
+.wuHint {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+/* ---------- Phone-down mode (PhoneDown.tsx) ---------- */
+.phoneDown {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  color: #e6eee8;
+  background: radial-gradient(ellipse at 50% 30%, #1d3a2c 0%, #0f1d16 55%, #0a130e 100%);
+  animation: fade-in 0.4s;
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+.pdTools {
+  position: absolute;
+  top: calc(16px + var(--safe-top, 0px));
+  right: 16px;
+  display: flex;
+  gap: 8px;
+}
+.pdIcon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: #e6eee8;
+  background: #ffffff14;
+}
+.pdIcon:hover {
+  background: #ffffff26;
+}
+.pdIcon svg {
+  width: 18px;
+  height: 18px;
+}
+.pdIcon.small {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.pdIcon.small svg {
+  width: 14px;
+  height: 14px;
+}
+.pdKicker {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8fbfa3;
+}
+.pdRing {
+  position: relative;
+  width: min(300px, 70vw);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.pdRing svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.pdTrack {
+  fill: none;
+  stroke: #ffffff14;
+  stroke-width: 6;
+}
+.pdFill {
+  fill: none;
+  stroke: #7fc29b;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s linear;
+  filter: drop-shadow(0 0 8px #7fc29b66);
+}
+.pdClock {
+  font-size: clamp(56px, 14vw, 80px);
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.pdTitle {
+  max-width: 520px;
+  font-family: var(--font-display);
+  font-size: clamp(20px, 3.5vw, 26px);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.pdStep {
+  font-size: 15px;
+  color: #b9d3c3;
+}
+.pdNote {
+  font-size: 14px;
+  color: #8aa595;
+}
+.pdBack {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 420px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 14px;
+  font-size: 14px;
+  text-align: left;
+  color: #fde7c7;
+  background: #b4530926;
+  border: 1px solid #b4530966;
+}
+.pdActions {
+  display: flex;
+  gap: 10px;
+  margin-top: 8px;
+}
+.pdActions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 99px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e6eee8;
+  border: 1px solid #ffffff2e;
+}
+.pdActions button:hover {
+  background: #ffffff14;
+}
+.pdActions svg {
+  width: 16px;
+  height: 16px;
 }

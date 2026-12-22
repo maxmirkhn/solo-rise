@@ -1,5 +1,4 @@
 import { PlannerProvider } from "./context/Planner";
-import Hero from "./pages/Hero";
 import Review from "./pages/Review";
 import Weekly from "./pages/Weekly";
 // App: the root component. Sets up login state (AuthProvider) and the pages (routes).
@@ -9,15 +8,11 @@ import Weekly from "./pages/Weekly";
 //   /signup      Sign up          (only when logged out)
 //   /onboarding  Edit optional profile
 //   /dashboard   Home             (logged in)
-//   /quests      Quest board      (logged in)
-//   /challenges  7-day plans      (logged in)
+//   /challenges  3 problem cards  (logged in)
 //   /focus       Pomodoro timer   (logged in)
-//   /stats       Stats + streak   (logged in)
-//   /badges      Achievements     (logged in)
 //   /planner     Weekly planner   (logged in)
-//   /progress    Planner analytics (logged in)
-//   /xp          Quest XP history (logged in)
-//   /hero        Player card (logged in)
+//   /progress    Progress         (logged in)
+//   /quests, /stats, /badges, /hero, /xp  old game pages → redirect to /dashboard
 //   /account     Account + delete (logged in)
 //   /forgot-password, /reset-password  Forgot password flow
 //   /privacy     Privacy Policy   (everyone)
@@ -30,12 +25,8 @@ import Landing from "./pages/Landing";
 import AuthPage from "./pages/AuthPage";
 import Onboarding from "./pages/Onboarding";
 import Dashboard from "./pages/Dashboard";
-import Quests from "./pages/Quests";
 import Challenges from "./pages/Challenges";
 import Focus from "./pages/Focus";
-import Stats from "./pages/Stats";
-import Badges from "./pages/Badges";
-import Progress from "./pages/Progress";
 import Account from "./pages/Account";
 import Privacy from "./pages/Privacy";
 import { ForgotPassword, ResetPassword } from "./pages/PasswordReset";
@@ -94,14 +85,6 @@ export default function App() {
               }
             />
             <Route
-              path="/quests"
-              element={
-                <ProtectedRoute>
-                  <Quests />
-                </ProtectedRoute>
-              }
-            />
-            <Route
               path="/challenges"
               element={
                 <ProtectedRoute>
@@ -118,34 +101,10 @@ export default function App() {
               }
             />
             <Route
-              path="/stats"
-              element={
-                <ProtectedRoute>
-                  <Stats />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/badges"
-              element={
-                <ProtectedRoute>
-                  <Badges />
-                </ProtectedRoute>
-              }
-            />
-            <Route
               path="/progress"
               element={
                 <ProtectedRoute>
                   <Review />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/hero"
-              element={
-                <ProtectedRoute>
-                  <Hero />
                 </ProtectedRoute>
               }
             />
@@ -158,14 +117,6 @@ export default function App() {
               }
             />
             <Route
-              path="/xp"
-              element={
-                <ProtectedRoute>
-                  <Progress />
-                </ProtectedRoute>
-              }
-            />
-            <Route
               path="/account"
               element={
                 <ProtectedRoute>
@@ -173,6 +124,10 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            {/* Old game pages (quests, stats, badges, avatar & XP) are gone: send old links to Today */}
+            {["/quests", "/stats", "/badges", "/hero", "/xp"].map((p) => (
+              <Route key={p} path={p} element={<Navigate to="/dashboard" replace />} />
+            ))}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </PlannerProvider>
