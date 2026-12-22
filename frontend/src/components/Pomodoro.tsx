@@ -2,20 +2,26 @@
 // One task at a time: 15 minutes of work → a short break → the same task again.
 // Every 4th break is longer. "I'm stuck" helps when work feels hard, boring or distracting.
 import { useState } from "react";
-import { CircleHelp, Coffee, Pause, Play, Square } from "lucide-react";
-import { usePlan, type Task } from "../context/Planner";
+import { Link } from "react-router-dom";
+import { Brain, CircleHelp, Coffee, Moon, Pause, Play, Square } from "lucide-react";
+import { shift, usePlan, type Task } from "../context/Planner";
 import { DURATIONS, LONG_BREAK, ROUNDS, formatTime, useCountdown } from "../lib/pomodoro";
 import { Bloom } from "./Bloom";
 import { Modal } from "./Modal";
 import StuckHelp from "./StuckHelp";
+import BrainWarmup from "./BrainWarmup";
 import ShareProgress from "./ShareProgress";
 
-export default function Pomodoro() {
+// `free`: on the Focus page, finishing today's tasks doesn't end focusing.
+// It offers an open round (no task) instead of "Done for today".
+// `calm`: on the Focus page, opens phone-down mode while a round runs (see PhoneDown.tsx).
+export default function Pomodoro({ free = false, calm }: { free?: boolean; calm?: () => void }) {
   const { data, send, busy } = usePlan();
   const { left, remaining } = useCountdown();
   const [picked, setPicked] = useState<string>(); // task chosen with "Change task or time"
   const [minutes, setMinutes] = useState(DURATIONS.focus / 60);
-  const [popup, setPopup] = useState<"change" | "stuck">();
+  const [popup, setPopup] = useState<"change" | "stuck" | "warmup">();
+  const [custom, setCustom] = useState(""); // own length typed in "Change time"
   if (!data) return null;
 
   const t = data.timer;
@@ -32,34 +38,113 @@ export default function Pomodoro() {
   // Repeat the length of the last round. After a break, use the chosen length.
   const roundSeconds = t && !t.rest ? t.total / 1000 : minutes * 60;
 
+  const presets = [15, 30, 55];
+  // One row: three presets and a box for your own time (1–180 minutes)
+  const lengths = (
+    <div className="choices timeChoices" role="group" aria-label="How long?">
+      {presets.map((n) => (
+        <button
+          key={n}
+          type="button"
+          aria-pressed={!custom && minutes === n}
+          onClick={() => {
+            setMinutes(n);
+            setCustom("");
+          }}
+        >
+          {n} min
+        </button>
+      ))}
+      <input
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={180}
+        placeholder="Custom"
+        aria-label="Your own time in minutes, 1 to 180"
+        className={custom ? "picked" : ""}
+        value={custom}
+        onChange={(e) => {
+          setCustom(e.target.value);
+          const n = Math.round(Number(e.target.value));
+          if (n >= 1 && n <= 180) setMinutes(n);
+        }}
+      />
+    </div>
+  );
+  // Focus page: a 60-second brain warm-up, then the round starts
+  const warmup = free && (
+    <>
+      <button className="plainLink warmupLink" onClick={() => setPopup("warmup")}>
+        <Brain /> Warm up first · 60 sec
+      </button>
+      {popup === "warmup" && (
+        <Modal title="Brain warm-up" close={() => setPopup(undefined)}>
+          <BrainWarmup
+            minutes={minutes}
+            onStart={() => {
+              setPopup(undefined);
+              startRound(minutes * 60);
+            }}
+          />
+        </Modal>
+      )}
+    </>
+  );
+  // The Focus page uses a compact card so it fits on one screen
+  const pomo = "pomo" + (free ? " pomoCompact" : "");
+
   /* ---------- No timer: show one task and one button ---------- */
   if (!t) {
+    if (!next && free) {
+      const allDone = !!today?.total && !today.rest;
+      return (
+        <section className={pomo} aria-label="Focus">
+          <small>{allDone ? "✓ Today’s tasks are done" : "Pomodoro"}</small>
+          <b className="clock">{formatTime(minutes * 60)}</b>
+          <h2>{allDone ? "Keep going?" : "Start a focus round"}</h2>
+          <p>Work until the timer ends, then take a 5-minute break.</p>
+          {lengths}
+          <button className="growButton big" disabled={busy} onClick={() => startRound(minutes * 60)}>
+            <Play />
+            Start {minutes} min
+          </button>
+          {warmup}
+        </section>
+      );
+    }
     if (!next) {
       if (!today?.total || today.rest) return null;
       return (
-        <section className="pomo" aria-label="Focus">
+        <section className={pomo} aria-label="Focus">
           <small>All done</small>
           <h2>Done for today. Close the laptop.</h2>
-          <p>Tomorrow’s plan is ready.</p>
+          <p>You kept your promise to yourself. Rest well and come back tomorrow: your plan is ready.</p>
+          {/* Done is the right moment to look ahead: opens the planner on tomorrow */}
+          <Link className="growButton" to={"/planner?date=" + shift(data.today, 1)}>
+            Plan tomorrow →
+          </Link>
         </section>
       );
     }
     return (
-      <section className="pomo" aria-label="Focus">
+      <section className={pomo} aria-label="Focus">
         <small>{next.points ? "Hardest first. Start here." : "Optional bonus"}</small>
         <Bloom progress={1} still />
         <b className="clock">{formatTime(minutes * 60)}</b>
         <h2>{next.title}</h2>
         <p>{next.points ? next.points + " points · " : ""}Phone in another room</p>
+        {free && lengths}
         <button className="growButton big" disabled={busy} onClick={() => startRound(minutes * 60)}>
           <Play />
           Just {minutes} minutes
         </button>
+        {warmup}
         <button className="plainLink" onClick={() => setPopup("change")}>
-          Change task or time
+          {free ? "Change task" : "Change task or time"}
         </button>
         {popup === "change" && (
-          <Modal title="Change task or time" close={() => setPopup(undefined)}>
+          <Modal title={free ? "Change task" : "Change task or time"} close={() => setPopup(undefined)}>
             <div className="stack">
               <h2>Pick one task</h2>
               <div>
@@ -74,14 +159,12 @@ export default function Pomodoro() {
                   </button>
                 ))}
               </div>
-              <h2>How long?</h2>
-              <div className="choices">
-                {[5, 15, 25, 45].map((n) => (
-                  <button key={n} aria-pressed={minutes === n} onClick={() => setMinutes(n)}>
-                    {n} min
-                  </button>
-                ))}
-              </div>
+              {!free && (
+                <>
+                  <h2>How long?</h2>
+                  {lengths}
+                </>
+              )}
               <button className="primary" onClick={() => setPopup(undefined)}>
                 Done
               </button>
@@ -127,7 +210,7 @@ export default function Pomodoro() {
         : "Round " + (finished + 1) + " of " + ROUNDS;
 
   return (
-    <section className={"pomo " + (t.rest ? "resting" : "")} aria-label="Focus">
+    <section className={pomo + (t.rest ? " resting" : "")} aria-label="Focus">
       <small role="status">{status}</small>
       <Bloom progress={1 - remaining / t.total} />
       {!over && <b className="clock">{formatTime(left)}</b>}
@@ -177,6 +260,12 @@ export default function Pomodoro() {
         )}
         {!over && !t.rest && (
           <>
+            {calm && (
+              <button className="primary" onClick={calm}>
+                <Moon />
+                Phone-down mode
+              </button>
+            )}
             <button className="primary" onClick={() => setPopup("stuck")}>
               <CircleHelp />
               Feels hard? Make it smaller.

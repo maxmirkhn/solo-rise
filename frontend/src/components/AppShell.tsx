@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { NavLink, Link, useLocation } from "react-router-dom";
 import {
-  CalendarDays,
   CalendarCheck2,
   Timer,
   ChartNoAxesCombined,
@@ -16,12 +15,13 @@ import { isGuest, nameOf } from "../lib/api";
 import { usePlan } from "../context/Planner";
 import { FocusPanel } from "./FocusPanel";
 
+// The Weekly Planner (/planner) has no button of its own: Today opens it
+// ("This week" strip, "Plan tomorrow"), and Today stays highlighted there.
 const main = [
   ["dashboard", "Today", CalendarCheck2],
-  ["planner", "Weekly Planner", CalendarDays],
   ["focus", "Focus", Timer],
-  ["progress", "Progress", ChartNoAxesCombined],
   ["challenges", "Challenges", Flag], // 7-day plans: Phone Reset, Dopamine Detox, Study Sprint…
+  ["progress", "Progress", ChartNoAxesCombined],
 ] as const;
 export default function AppShell({ children, toast }: { children: ReactNode; toast?: string }) {
   const { user } = useAuth(),
@@ -45,7 +45,15 @@ export default function AppShell({ children, toast }: { children: ReactNode; toa
         </div>
         <nav className="navigation" aria-label="Main">
           {main.map(([path, label, Icon]) => (
-            <NavLink key={path} to={"/" + path} title={label} aria-label={label}>
+            <NavLink
+              key={path}
+              to={"/" + path}
+              title={label}
+              aria-label={label}
+              className={({ isActive }) =>
+                isActive || (path === "dashboard" && pathname.startsWith("/planner")) ? "active" : ""
+              }
+            >
               <Icon />
               <span>{label}</span>
               {path === "focus" && data?.timer?.since && <i />}

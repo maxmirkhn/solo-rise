@@ -77,7 +77,7 @@ export default function Onboarding() {
     setServerError("");
     try {
       await saveProfile({ displayName: displayName.trim(), username: username.trim(), avatar: avatar! });
-      navigate("/hero")
+      navigate("/account");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Something went wrong.";
       setServerError(message);
