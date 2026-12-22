@@ -10,12 +10,15 @@ import { Modal } from "./Modal";
 import StuckHelp from "./StuckHelp";
 import ShareProgress from "./ShareProgress";
 
-export default function Pomodoro() {
+// `free`: on the Focus page, finishing today's tasks doesn't end focusing.
+// It offers an open round (no task) instead of "Done for today".
+export default function Pomodoro({ free = false }: { free?: boolean }) {
   const { data, send, busy } = usePlan();
   const { left, remaining } = useCountdown();
   const [picked, setPicked] = useState<string>(); // task chosen with "Change task or time"
   const [minutes, setMinutes] = useState(DURATIONS.focus / 60);
   const [popup, setPopup] = useState<"change" | "stuck">();
+  const [custom, setCustom] = useState(""); // own length typed in "Change time"
   if (!data) return null;
 
   const t = data.timer;
@@ -32,15 +35,78 @@ export default function Pomodoro() {
   // Repeat the length of the last round. After a break, use the chosen length.
   const roundSeconds = t && !t.rest ? t.total / 1000 : minutes * 60;
 
+  const presets = [15, 30, 55];
+  const lengths = (
+    <>
+      <div className="choices">
+        {presets.map((n) => (
+          <button
+            key={n}
+            aria-pressed={minutes === n}
+            onClick={() => {
+              setMinutes(n);
+              setCustom("");
+            }}
+          >
+            {n} min
+          </button>
+        ))}
+      </div>
+      <label>
+        Or your own time (1–180 minutes)
+        <input
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={180}
+          placeholder="e.g. 40"
+          value={custom}
+          onChange={(e) => {
+            setCustom(e.target.value);
+            const n = Math.round(Number(e.target.value));
+            if (n >= 1 && n <= 180) setMinutes(n);
+          }}
+        />
+      </label>
+    </>
+  );
+
+  // On the Focus page the time choices sit right on the card
+  const inlineLengths = (
+    <div className="stack pomoTime" role="group" aria-label="How long?">
+      {lengths}
+    </div>
+  );
+
   /* ---------- No timer: show one task and one button ---------- */
   if (!t) {
+    if (!next && free) {
+      const allDone = !!today?.total && !today.rest;
+      return (
+        <section className="pomo" aria-label="Focus">
+          <small>{allDone ? "✓ All of today’s tasks are done" : "Pomodoro timer"}</small>
+          <Bloom progress={1} still />
+          <b className="clock">{formatTime(minutes * 60)}</b>
+          <h2>{allDone ? "Keep going with the Pomodoro timer" : "Focus with the Pomodoro timer"}</h2>
+          <p>
+            Pick a time and start. Work until the timer ends, then take a 5-minute break. Every 4th break is
+            longer.
+          </p>
+          {inlineLengths}
+          <button className="growButton big" disabled={busy} onClick={() => startRound(minutes * 60)}>
+            <Play />
+            Just {minutes} minutes
+          </button>
+        </section>
+      );
+    }
     if (!next) {
       if (!today?.total || today.rest) return null;
       return (
         <section className="pomo" aria-label="Focus">
           <small>All done</small>
           <h2>Done for today. Close the laptop.</h2>
-          <p>Tomorrow’s plan is ready.</p>
+          <p>You kept your promise to yourself. Rest well and come back tomorrow: your plan is ready.</p>
         </section>
       );
     }
@@ -51,15 +117,16 @@ export default function Pomodoro() {
         <b className="clock">{formatTime(minutes * 60)}</b>
         <h2>{next.title}</h2>
         <p>{next.points ? next.points + " points · " : ""}Phone in another room</p>
+        {free && inlineLengths}
         <button className="growButton big" disabled={busy} onClick={() => startRound(minutes * 60)}>
           <Play />
           Just {minutes} minutes
         </button>
         <button className="plainLink" onClick={() => setPopup("change")}>
-          Change task or time
+          {free ? "Change task" : "Change task or time"}
         </button>
         {popup === "change" && (
-          <Modal title="Change task or time" close={() => setPopup(undefined)}>
+          <Modal title={free ? "Change task" : "Change task or time"} close={() => setPopup(undefined)}>
             <div className="stack">
               <h2>Pick one task</h2>
               <div>
@@ -74,14 +141,12 @@ export default function Pomodoro() {
                   </button>
                 ))}
               </div>
-              <h2>How long?</h2>
-              <div className="choices">
-                {[5, 15, 25, 45].map((n) => (
-                  <button key={n} aria-pressed={minutes === n} onClick={() => setMinutes(n)}>
-                    {n} min
-                  </button>
-                ))}
-              </div>
+              {!free && (
+                <>
+                  <h2>How long?</h2>
+                  {lengths}
+                </>
+              )}
               <button className="primary" onClick={() => setPopup(undefined)}>
                 Done
               </button>

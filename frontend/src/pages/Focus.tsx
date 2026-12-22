@@ -19,8 +19,7 @@ export default function Focus() {
             {legacySessions() > 0 && " · " + legacySessions() + " earlier on this device"}
           </p>
           <Comeback />
-          <Pomodoro />
-          {!data.timer && !today.total && today.rest && <p className="sub">No tasks today. Enjoy your rest.</p>}
+          <Pomodoro free />
           {!data.timer && !today.total && <QuickAdd />}
           <ForLater />
         </>

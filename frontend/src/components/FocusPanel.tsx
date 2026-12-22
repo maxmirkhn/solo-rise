@@ -46,7 +46,7 @@ export function StartFocus({ task, close }: { task?: Task; close?: () => void })
             </div>
           )}
           <div className="choices">
-            {(rest ? [5, 10, 15] : [15, 25, 45, 60]).map((n) => (
+            {(rest ? [5, 10, 15] : [15, 30, 55]).map((n) => (
               <button type="button" key={n} aria-pressed={Number(minutes) === n} onClick={() => setMinutes(String(n))}>
                 {n} min
               </button>

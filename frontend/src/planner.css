@@ -1607,6 +1607,27 @@ dialog::backdrop {
   width: 124px;
   height: 124px;
 }
+/* Time choices shown on the Focus card */
+.pomo .pomoTime {
+  width: 100%;
+  max-width: 360px;
+  gap: 10px;
+  text-align: left;
+}
+.pomo .pomoTime .choices button {
+  padding: 9px 3px;
+  font-size: 14px;
+}
+.pomo .pomoTime .choices button[aria-pressed="true"] {
+  background: #34684f;
+  border-color: #34684f;
+  color: #fff;
+  font-weight: 600;
+}
+.pomo .pomoTime label {
+  font-size: 13px;
+  color: #4d6658;
+}
 .pomo .clock {
   font-size: clamp(52px, 12vw, 76px);
   font-weight: 700;
@@ -1855,6 +1876,29 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1 1 140px;
+  font-weight: 600;
+}
+/* `.choices button` paints buttons white; keep these filled so their white text shows */
+.shareSheet .choices .primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+.shareSheet .choices .primary:hover {
+  background: #254a38;
+}
+.shareSheet .choices .growButton {
+  background: #34684f;
+  border-color: #34684f;
+  color: #fff;
+}
+.shareSheet .choices .growButton:hover {
+  background: #24543e;
+}
+.shareSheet .choices svg {
+  width: 17px;
+  height: 17px;
 }
 /* One-time daily plan (PlanSetup.tsx) */
 .planSetup {
